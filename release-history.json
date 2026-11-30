@@ -7168,155 +7168,155 @@
       ],
       "tag": "openspec-ui-cli@0.34.0"
     },
-  {
-    "id": "vscode-extension",
-    "name": "VS Code Extension",
-    "package": "openspec-ui-vscode",
-    "public": true,
-    "version": "0.109.0",
-    "released_at": "2026-11-15T02:51:36Z",
-    "tag": "openspec-ui-vscode@0.109.0",
-    "prerelease": false,
-    "summary": "OpenSpec Workbench inside VS Code.",
-    "links": {
-      "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
-      "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
-      "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode%400.109.0"
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "package": "openspec-ui-vscode",
+      "public": true,
+      "version": "0.109.0",
+      "released_at": "2026-11-15T02:51:36Z",
+      "tag": "openspec-ui-vscode@0.109.0",
+      "prerelease": false,
+      "summary": "OpenSpec Workbench inside VS Code.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode%400.109.0"
+      },
+      "artifacts": [
+        {
+          "kind": "vsix",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode%400.109.0/openspec-ui-vscode-0.109.0.vsix",
+          "size_bytes": 11195502,
+          "sha256": "c421ea611b89ab81311f6ee351bf9e1feca6d4b7bc47c31814afa4b0a24a0e4f"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Select **Refresh GitHub checks** in PR Review to see check statuses and run links for the published PR commit. The report also lists expected checks when GitHub makes the target branch rules available."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Open Example** to explore a sample PR review with a proposal, tasks, committed diff and verification. You can copy its summary without setting up a repository or agent."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Show Archive Preview** to see the specification patch a committed change would produce against the locally known default branch. The preview names overlapping requirements in local branches and surfaces an archive refusal before merge."
+        },
+        {
+          "kind": "minor",
+          "summary": "PR Review lists added and modified OpenSpec scenarios. Commit a scenario-checks.json beside the change proposal to associate scenarios with named GitHub checks and see their results for the reviewed commit."
+        }
+      ]
     },
-    "artifacts": [
-      {
-        "kind": "vsix",
-        "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode%400.109.0/openspec-ui-vscode-0.109.0.vsix",
-        "size_bytes": 11195502,
-        "sha256": "c421ea611b89ab81311f6ee351bf9e1feca6d4b7bc47c31814afa4b0a24a0e4f"
-      }
-    ],
-    "changes": [
-      {
-        "kind": "minor",
-        "summary": "Select **Refresh GitHub checks** in PR Review to see check statuses and run links for the published PR commit. The report also lists expected checks when GitHub makes the target branch rules available."
+    {
+      "id": "standalone-app",
+      "name": "Standalone App",
+      "package": "@openspec-ui/server",
+      "public": true,
+      "version": "1.65.0",
+      "released_at": "2026-11-15T02:52:11.432Z",
+      "prerelease": false,
+      "summary": "Local web application, no editor required.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
       },
-      {
-        "kind": "minor",
-        "summary": "Select **Open Example** to explore a sample PR review with a proposal, tasks, committed diff and verification. You can copy its summary without setting up a repository or agent."
-      },
-      {
-        "kind": "minor",
-        "summary": "Select **Show Archive Preview** to see the specification patch a committed change would produce against the locally known default branch. The preview names overlapping requirements in local branches and surfaces an archive refusal before merge."
-      },
-      {
-        "kind": "minor",
-        "summary": "PR Review lists added and modified OpenSpec scenarios. Commit a scenario-checks.json beside the change proposal to associate scenarios with named GitHub checks and see their results for the reviewed commit."
-      }
-    ]
-  },
-  {
-    "id": "standalone-app",
-    "name": "Standalone App",
-    "package": "@openspec-ui/server",
-    "public": true,
-    "version": "1.65.0",
-    "released_at": "2026-11-15T02:52:11.432Z",
-    "prerelease": false,
-    "summary": "Local web application, no editor required.",
-    "links": {
-      "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
-      "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
+      "artifacts": [],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Select **Refresh GitHub checks** in PR Review to see check statuses and run links for the published PR commit. The report also lists expected checks when GitHub makes the target branch rules available."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Open Example** to explore a sample PR review with a proposal, tasks, committed diff and verification. You can copy its summary without setting up a repository or agent."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Show Archive Preview** to see the specification patch a committed change would produce against the locally known default branch. The preview names overlapping requirements in local branches and surfaces an archive refusal before merge."
+        },
+        {
+          "kind": "minor",
+          "summary": "PR Review lists added and modified OpenSpec scenarios. Commit a scenario-checks.json beside the change proposal to associate scenarios with named GitHub checks and see their results for the reviewed commit."
+        }
+      ]
     },
-    "artifacts": [],
-    "changes": [
-      {
-        "kind": "minor",
-        "summary": "Select **Refresh GitHub checks** in PR Review to see check statuses and run links for the published PR commit. The report also lists expected checks when GitHub makes the target branch rules available."
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "package": "openspec-ui-vscode",
+      "public": true,
+      "version": "0.110.0",
+      "released_at": "2026-11-15T09:21:43Z",
+      "tag": "openspec-ui-vscode@0.110.0",
+      "prerelease": false,
+      "summary": "OpenSpec Workbench inside VS Code.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode%400.110.0"
       },
-      {
-        "kind": "minor",
-        "summary": "Select **Open Example** to explore a sample PR review with a proposal, tasks, committed diff and verification. You can copy its summary without setting up a repository or agent."
-      },
-      {
-        "kind": "minor",
-        "summary": "Select **Show Archive Preview** to see the specification patch a committed change would produce against the locally known default branch. The preview names overlapping requirements in local branches and surfaces an archive refusal before merge."
-      },
-      {
-        "kind": "minor",
-        "summary": "PR Review lists added and modified OpenSpec scenarios. Commit a scenario-checks.json beside the change proposal to associate scenarios with named GitHub checks and see their results for the reviewed commit."
-      }
-    ]
-  },
-  {
-    "id": "vscode-extension",
-    "name": "VS Code Extension",
-    "package": "openspec-ui-vscode",
-    "public": true,
-    "version": "0.110.0",
-    "released_at": "2026-11-15T09:21:43Z",
-    "tag": "openspec-ui-vscode@0.110.0",
-    "prerelease": false,
-    "summary": "OpenSpec Workbench inside VS Code.",
-    "links": {
-      "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
-      "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
-      "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode%400.110.0"
+      "artifacts": [
+        {
+          "kind": "vsix",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode%400.110.0/openspec-ui-vscode-0.110.0.vsix",
+          "size_bytes": 11221692,
+          "sha256": "b65032c3bb68a47b3ed31d3cf9ab8218b2854eadf5d9b543e64af159c533a95f"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Open **OpenSpec Stores and Worksets** to find registered planning stores, browse their specification titles and see the folders included in your saved worksets. This requires an OpenSpec CLI with beta stores and worksets."
+        },
+        {
+          "kind": "minor",
+          "summary": "Use **Refresh PR checks** on GitHub, GitLab and Gitea. Choose a reported check for an OpenSpec scenario in PR Review, inspect the mapping diff, and save it to the change."
+        },
+        {
+          "kind": "minor",
+          "summary": "PR Review can remember the commit you reviewed. Use **Changes since last review** after a push to compare the new proposal, specification and code edits with that commit."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Show Spec Overlaps** on a Pipeline card before running Apply. See which requirements changed on your locally known default branch or are also named by another local change, with the three versions available for comparison."
+        }
+      ]
     },
-    "artifacts": [
-      {
-        "kind": "vsix",
-        "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode%400.110.0/openspec-ui-vscode-0.110.0.vsix",
-        "size_bytes": 11221692,
-        "sha256": "b65032c3bb68a47b3ed31d3cf9ab8218b2854eadf5d9b543e64af159c533a95f"
-      }
-    ],
-    "changes": [
-      {
-        "kind": "minor",
-        "summary": "Open **OpenSpec Stores and Worksets** to find registered planning stores, browse their specification titles and see the folders included in your saved worksets. This requires an OpenSpec CLI with beta stores and worksets."
+    {
+      "id": "standalone-app",
+      "name": "Standalone App",
+      "package": "@openspec-ui/server",
+      "public": true,
+      "version": "1.66.0",
+      "released_at": "2026-11-15T09:22:16.510Z",
+      "prerelease": false,
+      "summary": "Local web application, no editor required.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
       },
-      {
-        "kind": "minor",
-        "summary": "Use **Refresh PR checks** on GitHub, GitLab and Gitea. Choose a reported check for an OpenSpec scenario in PR Review, inspect the mapping diff, and save it to the change."
-      },
-      {
-        "kind": "minor",
-        "summary": "PR Review can remember the commit you reviewed. Use **Changes since last review** after a push to compare the new proposal, specification and code edits with that commit."
-      },
-      {
-        "kind": "minor",
-        "summary": "Select **Show Spec Overlaps** on a Pipeline card before running Apply. See which requirements changed on your locally known default branch or are also named by another local change, with the three versions available for comparison."
-      }
-    ]
-  },
-  {
-    "id": "standalone-app",
-    "name": "Standalone App",
-    "package": "@openspec-ui/server",
-    "public": true,
-    "version": "1.66.0",
-    "released_at": "2026-11-15T09:22:16.510Z",
-    "prerelease": false,
-    "summary": "Local web application, no editor required.",
-    "links": {
-      "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
-      "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
-    },
-    "artifacts": [],
-    "changes": [
-      {
-        "kind": "minor",
-        "summary": "Open **OpenSpec Stores and Worksets** to find registered planning stores, browse their specification titles and see the folders included in your saved worksets. This requires an OpenSpec CLI with beta stores and worksets."
-      },
-      {
-        "kind": "minor",
-        "summary": "Use **Refresh PR checks** on GitHub, GitLab and Gitea. Choose a reported check for an OpenSpec scenario in PR Review, inspect the mapping diff, and save it to the change."
-      },
-      {
-        "kind": "minor",
-        "summary": "PR Review can remember the commit you reviewed. Use **Changes since last review** after a push to compare the new proposal, specification and code edits with that commit."
-      },
-      {
-        "kind": "minor",
-        "summary": "Select **Show Spec Overlaps** on a Pipeline card before running Apply. See which requirements changed on your locally known default branch or are also named by another local change, with the three versions available for comparison."
-      }
-    ]
-  }
+      "artifacts": [],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Open **OpenSpec Stores and Worksets** to find registered planning stores, browse their specification titles and see the folders included in your saved worksets. This requires an OpenSpec CLI with beta stores and worksets."
+        },
+        {
+          "kind": "minor",
+          "summary": "Use **Refresh PR checks** on GitHub, GitLab and Gitea. Choose a reported check for an OpenSpec scenario in PR Review, inspect the mapping diff, and save it to the change."
+        },
+        {
+          "kind": "minor",
+          "summary": "PR Review can remember the commit you reviewed. Use **Changes since last review** after a push to compare the new proposal, specification and code edits with that commit."
+        },
+        {
+          "kind": "minor",
+          "summary": "Select **Show Spec Overlaps** on a Pipeline card before running Apply. See which requirements changed on your locally known default branch or are also named by another local change, with the three versions available for comparison."
+        }
+      ]
+    }
   ]
 }
