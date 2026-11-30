@@ -194,6 +194,32 @@ describe("ChangeActionDialog", () => {
     expect(await screen.findByText("Test mapping saved")).toBeVisible();
   });
 
+  it("selects an unresolved JUnit mapping and confirms its repair after preview", async () => {
+    const head = "a".repeat(40);
+    const revision = "b".repeat(64);
+    const scenario = { capability: "auth", requirement: "Session", scenario: "Expired session" };
+    const fromScenario = { ...scenario, scenario: "Old expiry title" };
+    const selection = { head, scenario, fromScenario };
+    const shown = { title: "Review", summary: "Unresolved JUnit mappings", diff: null, truncated: false, head,
+      junitRepairChoices: { scenarios: [scenario], unresolved: [{ ...fromScenario, testCount: 1 }] } };
+    const perform = vi.fn<PerformChangeAction>()
+      .mockResolvedValueOnce({ kind: "pr-review", report: shown })
+      .mockResolvedValueOnce({ kind: "pr-review", report: { ...shown, junitMappingPreview: { selection, revision, diff: "+expires" } } })
+      .mockResolvedValueOnce({ kind: "pr-review", report: { ...shown, summary: "Test mapping saved" } });
+    const target = { action: "showPrReview" as const, changeName: "demo" };
+    render(<ChangeActionDialog target={target} perform={perform} onClose={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Repair JUnit Mapping" }));
+    fireEvent.change(screen.getByLabelText("Unresolved mapping"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Current scenario"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Show Test Mapping Preview" }));
+    expect(perform).toHaveBeenLastCalledWith(target, { prReview: { junitMapping: { mode: "preview", selection } } });
+    expect(await screen.findByLabelText("JUnit mapping diff")).toHaveTextContent("+expires");
+    expect(perform).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Save Test Mapping" }));
+    expect(perform).toHaveBeenLastCalledWith(target, { prReview: { junitMapping: { mode: "save", selection, revision } } });
+    expect(await screen.findByText("Test mapping saved")).toBeVisible();
+  });
+
   it("sends a reading action at once and shows what came back", async () => {
     const perform = vi.fn<PerformChangeAction>(async () => ({ kind: "report", title: "Show Ancestry demo", markdown: "- **older** change" }));
     render(<ChangeActionDialog target={{ action: "showAncestry", changeName: "demo" }} perform={perform} onClose={() => undefined} />);

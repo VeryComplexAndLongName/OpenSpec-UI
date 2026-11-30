@@ -3533,6 +3533,28 @@ describe("PR Review JUnit command adapter", () => {
       { sinceLastReview: false, junitMapping: { mode: "preview", selection } });
     expect(readPrReviewMock.mock.calls.filter((call) => call[2].junitMapping?.mode === "save")).toHaveLength(Number(confirm));
   });
+  it("chooses an unresolved JUnit mapping and previews its repair with native controls", async () => {
+    const scenario = { capability: "auth", requirement: "Session", scenario: "Expiry" };
+    const fromScenario = { ...scenario, scenario: "Former title" };
+    const revision = "c".repeat(64);
+    const selection = { head, scenario, fromScenario };
+    readPrReviewMock.mockResolvedValueOnce({ ...report, junitRepairChoices: {
+      scenarios: [scenario], unresolved: [{ ...fromScenario, testCount: 1 }],
+    } }).mockResolvedValueOnce({ ...report, junitMappingPreview: { selection, revision, diff: "-Former title\n+Expiry" } })
+      .mockResolvedValueOnce(report);
+    vscodeMock.window.showQuickPick.mockResolvedValueOnce({ entry: scenario }).mockResolvedValueOnce({ entry: fromScenario });
+    vscodeMock.window.showInformationMessage.mockResolvedValueOnce("Repair JUnit Mapping").mockResolvedValueOnce("Save Test Mapping");
+    registerCommands(makeContext() as unknown as import("vscode").ExtensionContext, makeDeps());
+    await vscodeMock._registeredCommands.get("openspec-ui.showPrReview")?.({
+      contextValue: "openspec-ui.activeChange", changeName: "junit-demo", archived: false,
+    });
+    expect(vscodeMock.workspace.openTextDocument).toHaveBeenCalledWith({ language: "diff", content: "-Former title\n+Expiry" });
+    expect(readPrReviewMock).toHaveBeenNthCalledWith(2, "/workspace/repo", "junit-demo",
+      { sinceLastReview: false, junitMapping: { mode: "preview", selection } });
+    expect(readPrReviewMock).toHaveBeenNthCalledWith(3, "/workspace/repo", "junit-demo",
+      { sinceLastReview: false, junitMapping: { mode: "save", selection, revision } });
+  });
+
   it("forwards native input to readPrReview with the displayed head", async () => {
     readPrReviewMock.mockResolvedValue(report);
     pickJUnitReportMock.mockResolvedValue(imported);

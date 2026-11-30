@@ -13,7 +13,7 @@ import { openGit } from "./git-client.js";
 import { createGitWrapper } from "./git.js";
 import { prepareCiRepairTask } from "./ci-repair-task.js";
 import { say } from "./message-register.js";
-import { editJUnitMapping, importJUnit, readJUnitReview, type JUnitMappingChoices, type JUnitMappingPreview } from "./junit-evidence.js";
+import { editJUnitMapping, importJUnit, readJUnitReview, type JUnitMappingChoices, type JUnitMappingPreview, type JUnitRepairChoices } from "./junit-evidence.js";
 import { readRepositoryAuditEntries } from "./repository-audit.js";
 import { editReviewFindings, readReviewFindings, type ReviewFindings } from "./review-findings.js";
 import { readScenarioEvidence, scenarioCheckState } from "./scenario-evidence.js";
@@ -44,6 +44,7 @@ export interface PrReviewReport {
   mappingChoices?: ScenarioMappingChoices;
   mappingPreview?: ScenarioMappingPreview;
   junitMappingChoices?: JUnitMappingChoices;
+  junitRepairChoices?: JUnitRepairChoices;
   junitMappingPreview?: JUnitMappingPreview;
   ciJUnitForge?: "Gitea" | "GitLab";
   findings?: ReviewFindings;
@@ -320,6 +321,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
   let mappingChoices: ScenarioMappingChoices | undefined;
   let mappingPreview: ScenarioMappingPreview | undefined;
   let junitMappingChoices: JUnitMappingChoices | undefined;
+  let junitRepairChoices: JUnitRepairChoices | undefined;
   let junitMappingPreview: JUnitMappingPreview | undefined;
   if (head !== undefined) {
     const linked = await readScenarioEvidence(git, head, changeName);
@@ -338,6 +340,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
     const junit = await readJUnitReview(root, changeName, head, linked.scenarios);
     scenarioLines.push(...junit.lines);
     junitMappingChoices = junit.choices;
+    junitRepairChoices = junit.repair;
     if (linked.scenarios.length > 0 && forgeReport?.kind === "checks" && forgeReport.head === head && forgeReport.resultsComplete) {
       const counts = new Map<string, number>();
       for (const check of forgeReport.checks) counts.set(check.name, (counts.get(check.name) ?? 0) + 1);
@@ -347,7 +350,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
     }
   }
   if (sources.junitMapping !== undefined) {
-    const edit = await editJUnitMapping(root, changeName, head, sources.junitMapping, junitMappingChoices);
+    const edit = await editJUnitMapping(root, changeName, head, sources.junitMapping, junitMappingChoices, junitRepairChoices);
     if ("preview" in edit) junitMappingPreview = edit.preview;
     else scenarioLines.push("", "**Test mapping saved.** Commit `scenario-tests.json` to include it in the review.");
   }
@@ -393,6 +396,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
     ...(mappingChoices === undefined ? {} : { mappingChoices }),
     ...(mappingPreview === undefined ? {} : { mappingPreview }),
     ...(junitMappingChoices === undefined ? {} : { junitMappingChoices }),
+    ...(junitRepairChoices === undefined ? {} : { junitRepairChoices }),
     ...(junitMappingPreview === undefined ? {} : { junitMappingPreview }),
     ...(ciJUnitForge === undefined ? {} : { ciJUnitForge }),
     ...(findings === undefined ? {} : { findings }),

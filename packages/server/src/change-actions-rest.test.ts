@@ -144,7 +144,13 @@ describe("a change's actions, for the standalone app's cards", () => {
       const directory = path.join(workspace, "openspec", "changes", "demo");
       await mkdir(path.join(directory, "specs", "auth"), { recursive: true });
       await writeFile(path.join(directory, "specs", "auth", "spec.md"), "## ADDED Requirements\n### Requirement: Session\n#### Scenario: Expiry\n");
-      await writeFile(path.join(directory, "scenario-tests.json"), JSON.stringify({ scenarios: [{ capability: "auth", requirement: "Session", scenario: "Expiry", tests: [{ classname: "Session", name: "expires" }] }] }));
+      const file = path.join(directory, "scenario-tests.json");
+      const fromScenario = { capability: "auth", requirement: "Session", scenario: "Former expiry title" };
+      const oldTest = { classname: "Session", name: "old expiry" };
+      await writeFile(file, JSON.stringify({ scenarios: [
+        { capability: "auth", requirement: "Session", scenario: "Expiry", tests: [{ classname: "Session", name: "expires" }] },
+        { ...fromScenario, tests: [oldTest] },
+      ] }));
       await git("init", "-b", "main"); await git("add", "."); await git("commit", "-m", "Fixture");
       const head = await git("rev-parse", "HEAD");
       const reply = await post({ cwd: workspace, changeName: "demo", action: "showPrReview", input: { prReview: { junitImport: {
@@ -166,8 +172,18 @@ describe("a change's actions, for the standalone app's cards", () => {
       const saved = await request({ mode: "save", selection, revision });
       expect(saved.status).toBe(200);
       expect((await saved.json()).report.summary).toContain("Test mapping saved");
-      expect(JSON.parse(await readFile(path.join(directory, "scenario-tests.json"), "utf8")).scenarios[0].tests)
-        .toEqual([{ classname: "Session", name: "expires" }, test]);
+      expect(result.report.junitRepairChoices.unresolved).toEqual([{ ...fromScenario, testCount: 1 }]);
+      const afterLink = await readFile(file, "utf8");
+      const repairSelection = { head, fromScenario, scenario: choices.scenarios[0] };
+      const repairPreview = await request({ mode: "preview", selection: repairSelection });
+      expect(repairPreview.status).toBe(200);
+      expect(await readFile(file, "utf8")).toBe(afterLink);
+      const repairRevision = (await repairPreview.json()).report.junitMappingPreview.revision;
+      const repaired = await request({ mode: "save", selection: repairSelection, revision: repairRevision });
+      expect(repaired.status).toBe(200);
+      expect(JSON.parse(await readFile(file, "utf8")).scenarios).toEqual([{
+        ...choices.scenarios[0], tests: [{ classname: "Session", name: "expires" }, test, oldTest],
+      }]);
     });
   }, 45_000);
 

@@ -21,7 +21,7 @@ import {
   type ChangeDispositionState,
   type JUnitImport,
 } from "@openspec-ui/core/browser";
-import { Clipboard, Download, Link2, ListChecks, Upload, Wrench } from "lucide-react";
+import { Clipboard, Download, Link2, Link2Off, ListChecks, Upload, Wrench } from "lucide-react";
 import { renderMarkdown } from "../markdown.js";
 import { ChangeHarnessSettingsView } from "./ChangeHarnessSettingsView.js";
 import type { HarnessSettingsApi } from "./harness-settings-parts.js";
@@ -187,7 +187,7 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
   const [importing, setImporting] = useState(false);
   const [importingFromCi, setImportingFromCi] = useState(false);
   const [executionId, setExecutionId] = useState("");
-  const [linkingTest, setLinkingTest] = useState(false);
+  const [junitPicker, setJUnitPicker] = useState<"link" | "repair">();
   const [editingFindings, setEditingFindings] = useState(false);
   const execution = Number(executionId);
   const validExecution = /^[1-9]\d*$/u.test(executionId) && Number.isSafeInteger(execution);
@@ -224,8 +224,13 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
         </form>}
       {onReviewAction && head && review.junitMappingChoices && !junitPreview &&
         <button className="button" type="button" title="Link scenario to JUnit test" aria-label="Link scenario to JUnit test"
-          aria-expanded={linkingTest} onClick={() => setLinkingTest(!linkingTest)}>
+          aria-expanded={junitPicker === "link"} onClick={() => setJUnitPicker(junitPicker === "link" ? undefined : "link")}>
           <Link2 size={16} aria-hidden="true" />
+        </button>}
+      {onReviewAction && head && review.junitRepairChoices && !junitPreview &&
+        <button className="button" type="button" title="Repair JUnit Mapping" aria-label="Repair JUnit Mapping"
+          aria-expanded={junitPicker === "repair"} onClick={() => setJUnitPicker(junitPicker === "repair" ? undefined : "repair")}>
+          <Link2Off size={16} aria-hidden="true" />
         </button>}
       {onReviewAction !== undefined && head !== undefined && head !== review.lastReviewed &&
         <button className="button" type="button" onClick={() => onReviewAction({ markReviewedCommit: head })}>Mark as reviewed</button>}
@@ -261,8 +266,11 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
           } })}>Save Test Mapping</button>
           <button className="button" type="button" onClick={() => onReviewAction(review.sinceLastReview ? { sinceLastReview: true } : {})}>Show PR Review</button>
         </section>
-        : linkingTest && review.junitMappingChoices && <JUnitTestPicker key={head + review.junitMappingChoices.reportId}
-          head={head} choices={review.junitMappingChoices} onReviewAction={onReviewAction} />)}
+        : junitPicker === "link" && review.junitMappingChoices
+          ? <JUnitTestPicker key={head + review.junitMappingChoices.reportId}
+              head={head} choices={review.junitMappingChoices} onReviewAction={onReviewAction} />
+          : junitPicker === "repair" && review.junitRepairChoices
+            && <JUnitRepairPicker key={head} head={head} choices={review.junitRepairChoices} onReviewAction={onReviewAction} />)}
       {review.diff !== null && (review.diff.length > 0 ? <details className="openspec-md-preview" open><summary>Committed diff</summary>
         <pre aria-label="Committed diff"><code>{review.diff}</code></pre>
       </details> : <p>{review.truncated ? "The patch exceeds the display limit." : "No committed changes in this comparison."}</p>)}
@@ -316,6 +324,43 @@ function ReviewFindingsForm({ head, findings, onReviewAction }: {
       <button type="submit" className="button" disabled={!action || !note.trim()}>Save Review Decision</button>
     </form>}
   </div>;
+}
+
+function JUnitRepairPicker({ head, choices, onReviewAction }: {
+  head: string;
+  choices: NonNullable<Extract<ChangeActionAnswer, { kind: "pr-review" }>["report"]["junitRepairChoices"]>;
+  onReviewAction: (selection: NonNullable<ChangeActionInput["prReview"]>) => void;
+}): JSX.Element {
+  const [oldIndex, setOldIndex] = useState("");
+  const [newIndex, setNewIndex] = useState("");
+  const old = choices.unresolved[Number.parseInt(oldIndex, 10)];
+  const scenario = choices.scenarios[Number.parseInt(newIndex, 10)];
+  return <form aria-label="Repair a JUnit mapping" onSubmit={(event) => {
+    event.preventDefault();
+    if (!old || !scenario) return;
+    const { capability, requirement, scenario: oldTitle } = old;
+    onReviewAction({ junitMapping: { mode: "preview", selection: {
+      head, fromScenario: { capability, requirement, scenario: oldTitle }, scenario,
+    } } });
+  }}>
+    <label>Unresolved mapping
+      <select value={oldIndex} onChange={(event) => setOldIndex(event.currentTarget.value)}>
+        <option value="">Select a mapping</option>
+        {choices.unresolved.map((entry, index) => <option key={index} value={index}>
+          {`${entry.capability} / ${entry.requirement} / ${entry.scenario} (${entry.testCount} linked test(s))`}
+        </option>)}
+      </select>
+    </label>
+    <label>Current scenario
+      <select value={newIndex} onChange={(event) => setNewIndex(event.currentTarget.value)}>
+        <option value="">Select a scenario</option>
+        {choices.scenarios.map((entry, index) => <option key={index} value={index}>
+          {`${entry.capability} / ${entry.requirement} / ${entry.scenario}`}
+        </option>)}
+      </select>
+    </label>
+    <button className="button" type="submit" disabled={!old || !scenario}>Show Test Mapping Preview</button>
+  </form>;
 }
 
 function JUnitTestPicker({ head, choices, onReviewAction }: {

@@ -50,7 +50,17 @@ describe("JUnit evidence", () => {
     expect(summary).not.toContain("revision matches");
   });
 
-  it.each(["{", JSON.stringify({ scenarios: [{ ...scenario, scenario: "unknown", tests: [{ classname: "", name: "x" }] }] }),
+  it("keeps current evidence visible when an old mapping has no target", () => {
+    const data = JSON.parse(mapping);
+    data.scenarios.push({ ...scenario, scenario: "Former title", tests: [{ classname: "", name: "old-test" }] });
+    const text = junitScenarioSummary([scenario], JSON.stringify(data), report, head).join("\n");
+    expect(text).toContain("Unresolved JUnit mappings: 1");
+    expect(text).toContain("Former title");
+    expect(text).toContain("accept `: passed");
+    expect(text).not.toContain("old-test");
+  });
+
+  it.each(["{",
     JSON.stringify({ scenarios: [JSON.parse(mapping).scenarios[0], JSON.parse(mapping).scenarios[0]] }),
   ])("discloses an invalid mapping and does not invent associations", (bad) => {
     const text = junitScenarioSummary([scenario], bad, report, head).join("\n");

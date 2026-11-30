@@ -24,12 +24,14 @@ const associations = z.strictObject({ scenarios: z.array(scenarioIdentity.extend
 const request = z.strictObject({ head: sha, testedCommit: sha, xml: z.string() });
 const reportId = z.string().regex(/^[a-f0-9]{64}$/u);
 const testSelection = z.strictObject({ head: sha, reportId, scenario: scenarioIdentity, test: identity });
+const repairSelection = z.strictObject({ head: sha, fromScenario: scenarioIdentity, scenario: scenarioIdentity });
+const mappingSelection = z.union([testSelection, repairSelection]);
 const testMappingRequest = z.discriminatedUnion("mode", [
-  z.strictObject({ mode: z.literal("preview"), selection: testSelection }),
-  z.strictObject({ mode: z.literal("save"), selection: testSelection, revision: reportId }),
+  z.strictObject({ mode: z.literal("preview"), selection: mappingSelection }),
+  z.strictObject({ mode: z.literal("save"), selection: mappingSelection, revision: reportId }),
 ]);
 export type JUnitMappingRequest = z.infer<typeof testMappingRequest>;
-export type JUnitMappingPreview = ScenarioMappingPreview<z.infer<typeof testSelection>>;
+export type JUnitMappingPreview = ScenarioMappingPreview<z.infer<typeof mappingSelection>>;
 type TestCase = z.infer<typeof testcase>;
 type Snapshot = z.infer<typeof snapshot>;
 type Associations = z.infer<typeof associations>;
@@ -41,6 +43,11 @@ export interface JUnitMappingChoices {
   testedCommit: string;
   reportId: string;
   ciSource?: CiJUnitSource;
+}
+
+export interface JUnitRepairChoices {
+  scenarios: ReviewScenario[];
+  unresolved: (ReviewScenario & { testCount: number })[];
 }
 
 function refused(): Error {
@@ -136,22 +143,49 @@ const scenarioKey = (one: ReviewScenario) => JSON.stringify([one.capability, one
 const testKey = (one: { classname: string; name: string }) => JSON.stringify([one.classname, one.name]);
 const snapshotId = (report: Snapshot) => createHash("sha256").update(JSON.stringify(report)).digest("hex");
 
-function parseAssociations(mapping: string | undefined, scenarios: ReviewScenario[]): Associations {
+function parseAssociations(mapping: string | undefined): Associations {
   if (mapping === undefined) return { scenarios: [] };
   if (Buffer.byteLength(mapping, "utf8") > MAPPING_MAX_BYTES) throw refused();
   const data = associations.parse(JSON.parse(mapping));
-  const known = new Set(scenarios.map(scenarioKey));
+  const seen = new Set<string>();
   for (const row of data.scenarios) {
-    if (!known.delete(scenarioKey(row)) || new Set(row.tests.map(testKey)).size !== row.tests.length) throw refused();
+    const key = scenarioKey(row);
+    if (seen.has(key) || new Set(row.tests.map(testKey)).size !== row.tests.length) throw refused();
+    seen.add(key);
   }
   return data;
 }
 
 export async function editJUnitMapping(root: string, change: string, head: string | undefined, input: unknown,
-  choices: JUnitMappingChoices | undefined,
+  choices: JUnitMappingChoices | undefined, repair?: JUnitRepairChoices,
 ): Promise<{ preview: JUnitMappingPreview } | { saved: true }> {
   const edit = testMappingRequest.parse(input);
   const { selection } = edit;
+  if ("fromScenario" in selection) {
+    if (!repair?.unresolved.some((entry) => scenarioKey(entry) === scenarioKey(selection.fromScenario))
+        || !repair.scenarios.some((entry) => scenarioKey(entry) === scenarioKey(selection.scenario))) {
+      throw new Error("Choose an unresolved mapping and a scenario from the reviewed commit.");
+    }
+    return editMappingFile(root, change, head, edit, {
+      filename: "scenario-tests.json",
+      maxBytes: MAPPING_MAX_BYTES,
+      append(previous) {
+        const data = parseAssociations(previous);
+        const previousKey = scenarioKey(selection.fromScenario);
+        const source = data.scenarios.find((entry) => scenarioKey(entry) === previousKey);
+        if (!source) throw new Error("The unresolved mapping was removed. Open a fresh review before repairing it.");
+        const targetKey = scenarioKey(selection.scenario);
+        const target = data.scenarios.find((entry) => scenarioKey(entry) === targetKey);
+        if (target) {
+          target.tests = [...new Map([...target.tests, ...source.tests].map((test) => [testKey(test), test])).values()];
+          data.scenarios = data.scenarios.filter((entry) => entry !== source);
+        } else {
+          Object.assign(source, selection.scenario);
+        }
+        return serializeAssociations(data);
+      },
+    });
+  }
   if (!choices || choices.reportId !== selection.reportId
       || !choices.scenarios.some((one) => scenarioKey(one) === scenarioKey(selection.scenario))
       || !choices.tests.some((one) => testKey(one) === testKey(selection.test))) {
@@ -162,7 +196,7 @@ export async function editJUnitMapping(root: string, change: string, head: strin
     maxBytes: MAPPING_MAX_BYTES,
     append(previous) {
       let data: Associations;
-      try { data = parseAssociations(previous, choices.scenarios); }
+      try { data = parseAssociations(previous); }
       catch { throw new Error("Resolve invalid or duplicate entries in scenario-tests.json before adding a test."); }
       const row = data.scenarios.find((one) => scenarioKey(one) === scenarioKey(selection.scenario));
       if (row?.tests.some((test) => testKey(test) === testKey(selection.test))) {
@@ -170,11 +204,7 @@ export async function editJUnitMapping(root: string, change: string, head: strin
       }
       if (row) row.tests.push(selection.test);
       else data.scenarios.push({ ...selection.scenario, tests: [selection.test] });
-      const next = JSON.stringify(data, null, 2) + "\n";
-      if (Buffer.byteLength(next, "utf8") > MAPPING_MAX_BYTES || !associations.safeParse(data).success) {
-        throw new Error("The association exceeds the scenario-tests.json format limits.");
-      }
-      return next;
+      return serializeAssociations(data);
     },
     async verifyEvidence() {
       const current = await readJUnit(root, change);
@@ -183,6 +213,31 @@ export async function editJUnitMapping(root: string, change: string, head: strin
       }
     },
   });
+}
+
+function serializeAssociations(data: Associations): string {
+  const next = JSON.stringify(data, null, 2) + "\n";
+  if (Buffer.byteLength(next, "utf8") > MAPPING_MAX_BYTES || !associations.safeParse(data).success) {
+    throw new Error("The association exceeds the scenario-tests.json format limits.");
+  }
+  return next;
+}
+
+function unresolvedAssociations(data: Associations, scenarios: ReviewScenario[]): JUnitRepairChoices["unresolved"] {
+  const keys = new Set(scenarios.map(scenarioKey));
+  return data.scenarios.filter((entry) => !keys.has(scenarioKey(entry)))
+    .map(({ capability, requirement, scenario, tests }) => ({ capability, requirement, scenario, testCount: tests.length }));
+}
+
+function repairChoices(mapping: string | undefined, scenarios: ReviewScenario[]): JUnitRepairChoices | undefined {
+  if (mapping === undefined || scenarios.length === 0) return undefined;
+  try {
+    const unresolved = unresolvedAssociations(parseAssociations(mapping), scenarios);
+    if (unresolved.length === 0) return undefined;
+    return { unresolved, scenarios: scenarios.map(({ capability, requirement, scenario }) => ({ capability, requirement, scenario })) };
+  } catch {
+    return undefined;
+  }
 }
 
 // Values are displayed as code, never as report-supplied Markdown or HTML.
@@ -198,10 +253,19 @@ export function junitScenarioSummary(scenarios: ReviewScenario[], mapping: strin
   const rows = new Map<string, z.infer<typeof identity>[]>();
   if (mapping !== undefined) {
     try {
-      for (const row of parseAssociations(mapping, scenarios).scenarios) rows.set(scenarioKey(row), row.tests);
+      const data = parseAssociations(mapping);
+      for (const row of data.scenarios) rows.set(scenarioKey(row), row.tests);
+      const unresolved = unresolvedAssociations(data, scenarios);
+      if (unresolved.length > 0) {
+        lines.push(`- Unresolved JUnit mappings: ${unresolved.length}. These scenario headings are absent from the reviewed delta.`);
+        for (const { capability, requirement, scenario, testCount } of unresolved.slice(0, 30)) {
+          lines.push(`  - ${literal(capability)} / ${literal(requirement)} / ${literal(scenario)} (${testCount} linked test(s)).`);
+        }
+        if (unresolved.length > 30) lines.push(`  - ${unresolved.length - 30} more unresolved mappings.`);
+      }
     } catch {
       rows.clear();
-      lines.push("- scenario-tests.json is invalid or names duplicate/unknown scenarios or tests.");
+      lines.push("- scenario-tests.json is invalid or names duplicate scenarios or tests.");
     }
   } else lines.push("- Commit scenario-tests.json beside the proposal to associate scenarios with exact JUnit tests.");
   if (!report) lines.push("- No JUnit report imported. Import one with an explicitly declared tested commit.");
@@ -234,19 +298,20 @@ export function junitScenarioSummary(scenarios: ReviewScenario[], mapping: strin
 }
 
 export async function readJUnitReview(root: string, change: string, head: string, scenarios: ReviewScenario[]):
-Promise<{ lines: string[]; choices?: JUnitMappingChoices }> {
+Promise<{ lines: string[]; choices?: JUnitMappingChoices; repair?: JUnitRepairChoices }> {
   const git = openGit(root);
   const mapping = await git.raw(["show", `${head}:openspec/changes/${change}/scenario-tests.json`]).catch(() => undefined);
+  const repair = repairChoices(mapping, scenarios);
   let report: Snapshot | undefined;
   try { report = await readJUnit(root, change); }
-  catch { return { lines: [...junitScenarioSummary(scenarios, mapping, undefined, head), "- Saved JUnit evidence could not be read; import a new report."] }; }
+  catch { return { repair, lines: [...junitScenarioSummary(scenarios, mapping, undefined, head), "- Saved JUnit evidence could not be read; import a new report."] }; }
   const lines = junitScenarioSummary(scenarios, mapping, report, head);
-  if (!report || scenarios.length === 0) return { lines };
+  if (!report || scenarios.length === 0) return { lines, repair };
   const counts = new Map<string, number>();
   for (const test of report.tests) counts.set(testKey(test), (counts.get(testKey(test)) ?? 0) + 1);
   const tests = report.tests.filter((test) => counts.get(testKey(test)) === 1);
-  if (tests.length === 0) return { lines: [...lines, "- No unique testcases are available to link from this report."] };
-  return { lines, choices: { tests, testedCommit: report.testedCommit, reportId: snapshotId(report),
+  if (tests.length === 0) return { repair, lines: [...lines, "- No unique testcases are available to link from this report."] };
+  return { lines, repair, choices: { tests, testedCommit: report.testedCommit, reportId: snapshotId(report),
     ...(report.ciSource === undefined ? {} : { ciSource: report.ciSource }),
     scenarios: scenarios.map(({ capability, requirement, scenario }) => ({ capability, requirement, scenario })) } };
 }
