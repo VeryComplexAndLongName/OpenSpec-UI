@@ -1,62 +1,74 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T12:02:14.761Z",
+  "generated_at": "2026-11-30T13:41:28.962Z",
   "repository": "VeryComplexAndLongName/OpenSpec-UI",
-  "commit": "9a814bda40673ea17b3346e02dd52e70e3d217ea",
+  "commit": "407113fb7138331f2bcf30812f6d13a39175b609",
   "products": [
     {
       "id": "vscode-extension",
       "name": "VS Code Extension",
       "package": "openspec-ui-vscode",
       "public": true,
-      "version": "0.111.0",
-      "released_at": "2026-11-23T05:05:46Z",
+      "version": "0.112.0",
+      "released_at": "2026-11-30T13:57:57Z",
       "prerelease": false,
       "summary": "OpenSpec Workbench inside VS Code.",
       "links": {
         "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
         "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
-        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.111.0"
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.112.0"
       },
       "artifacts": [
         {
           "kind": "vsix",
-          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.111.0/openspec-ui-vscode-0.111.0.vsix",
-          "size_bytes": 11318152,
-          "sha256": "8b915382e67097a819345ade725b3b2dfb4046dd75cadeb2adf539457b94bb62"
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.112.0/openspec-ui-vscode-0.112.0.vsix",
+          "size_bytes": 11418759,
+          "sha256": "82faa24abb2333314b35b09f49489bc2d232b0823a8f8a498b038848b01d8f78"
         }
       ],
       "changes": [
         {
           "kind": "minor",
-          "summary": "Prepare CI Repair Task in PR Review gathers available failure details and missing expected checks, keeps their checked commit and source links, and provides a brief to copy to an agent. GitHub annotations and forge-reported messages may be partial; preparing a task does not start a run or modify the change."
+          "summary": "- Pipeline Apply reports paths changed outside the scope in committed `change-scope.json` before the next stage. The advisory uses the existing Apply checkpoint and shows when that checkpoint limits coverage."
         },
         {
           "kind": "minor",
-          "summary": "Preview a GitHub, GitLab or Gitea issue and create a change with its source attached. The existing Propose stage reads the confirmed snapshot; running an agent still requires a separate action. Issues must belong to the workspace repository. Changed previews require confirmation again, and truncated requests are marked."
+          "summary": "- Diagnose Workspace compares the installed OpenSpec version and your workspace instructions with optional version and fingerprint pins declared by the project."
         },
         {
           "kind": "minor",
-          "summary": "PR Review flags committed files outside the paths listed in a change's `change-scope.json`, including paths removed by renames. Copy PR summary retains missing or invalid declarations and warns when the declaration itself changed. Scope checking is advisory and excludes uncommitted edits."
+          "summary": "- Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal."
         },
         {
           "kind": "minor",
-          "summary": "PR Review in openspec-ui-vscode and @openspec-ui/server can import JUnit XML and show individual test results for OpenSpec scenarios, including skipped, missing and ambiguous evidence. Commit scenario-tests.json to declare test associations. The imported report's tested commit is user-declared and remains visible, including historical results, in Copy PR summary."
+          "summary": "- Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision."
         },
         {
-          "kind": "patch",
-          "summary": "Use Codex CLI (ACP) for unconfigured commands and new sessions. Repository setup offers Codex ACP first when installed. Existing selections take precedence, and both Claude adapters retain their supported settings."
+          "kind": "minor",
+          "summary": "- In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it."
+        },
+        {
+          "kind": "minor",
+          "summary": "- In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary."
         }
       ],
-      "tag": "openspec-ui-vscode@0.111.0"
+      "tag": "openspec-ui-vscode@0.112.0"
     },
     {
       "id": "standalone-app",
       "name": "Standalone App",
       "package": "@openspec-ui/server",
       "public": true,
-      "version": "1.67.0",
-      "released_at": "2026-11-22T16:02:11.486Z",
+      "version": "1.68.0",
+      "released_at": "2026-11-30T13:41:28.962Z",
       "prerelease": false,
       "summary": "Local web application, no editor required.",
       "links": {
@@ -67,27 +79,31 @@
       "changes": [
         {
           "kind": "minor",
-          "summary": "Prepare CI Repair Task in PR Review gathers available failure details and missing expected checks, keeps their checked commit and source links, and provides a brief to copy to an agent. GitHub annotations and forge-reported messages may be partial; preparing a task does not start a run or modify the change."
+          "summary": "- Pipeline Apply reports paths changed outside the scope in committed `change-scope.json` before the next stage. The advisory uses the existing Apply checkpoint and shows when that checkpoint limits coverage."
         },
         {
           "kind": "minor",
-          "summary": "Preview a GitHub, GitLab or Gitea issue and create a change with its source attached. The existing Propose stage reads the confirmed snapshot; running an agent still requires a separate action. Issues must belong to the workspace repository. Changed previews require confirmation again, and truncated requests are marked."
+          "summary": "- Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal."
         },
         {
           "kind": "minor",
-          "summary": "PR Review flags committed files outside the paths listed in a change's `change-scope.json`, including paths removed by renames. Copy PR summary retains missing or invalid declarations and warns when the declaration itself changed. Scope checking is advisory and excludes uncommitted edits."
+          "summary": "- Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision."
         },
         {
           "kind": "minor",
-          "summary": "PR Review in openspec-ui-vscode and @openspec-ui/server can import JUnit XML and show individual test results for OpenSpec scenarios, including skipped, missing and ambiguous evidence. Commit scenario-tests.json to declare test associations. The imported report's tested commit is user-declared and remains visible, including historical results, in Copy PR summary."
+          "summary": "- In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it."
         },
         {
-          "kind": "patch",
-          "summary": "Use Codex CLI (ACP) for unconfigured commands and new sessions. Repository setup offers Codex ACP first when installed. Existing selections take precedence, and both Claude adapters retain their supported settings."
+          "kind": "minor",
+          "summary": "- In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations."
         },
         {
-          "kind": "patch",
-          "summary": "Embedded Workbench hosts can report the Core/server versions included in their build. Listen failures reject cleanly, and closing the host disconnects browser sockets so shutdown can finish."
+          "kind": "minor",
+          "summary": "- Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary."
         }
       ]
     },
@@ -96,8 +112,8 @@
       "name": "Core",
       "package": "@openspec-ui/core",
       "public": false,
-      "version": "0.151.0",
-      "released_at": "2026-11-22T16:02:11.486Z",
+      "version": "0.152.0",
+      "released_at": "2026-11-30T13:41:28.962Z",
       "prerelease": false,
       "summary": "Execution engine shared by both delivery targets.",
       "links": {
@@ -108,27 +124,35 @@
       "changes": [
         {
           "kind": "minor",
-          "summary": "Prepare CI Repair Task in PR Review gathers available failure details and missing expected checks, keeps their checked commit and source links, and provides a brief to copy to an agent. GitHub annotations and forge-reported messages may be partial; preparing a task does not start a run or modify the change."
+          "summary": "- Pipeline Apply reports paths changed outside the scope in committed `change-scope.json` before the next stage. The advisory uses the existing Apply checkpoint and shows when that checkpoint limits coverage."
         },
         {
           "kind": "minor",
-          "summary": "Preview a GitHub, GitLab or Gitea issue and create a change with its source attached. The existing Propose stage reads the confirmed snapshot; running an agent still requires a separate action. Issues must belong to the workspace repository. Changed previews require confirmation again, and truncated requests are marked."
+          "summary": "- Diagnose Workspace compares the installed OpenSpec version and your workspace instructions with optional version and fingerprint pins declared by the project."
         },
         {
           "kind": "minor",
-          "summary": "PR Review flags committed files outside the paths listed in a change's `change-scope.json`, including paths removed by renames. Copy PR summary retains missing or invalid declarations and warns when the declaration itself changed. Scope checking is advisory and excludes uncommitted edits."
+          "summary": "- Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal."
         },
         {
           "kind": "minor",
-          "summary": "PR Review in openspec-ui-vscode and @openspec-ui/server can import JUnit XML and show individual test results for OpenSpec scenarios, including skipped, missing and ambiguous evidence. Commit scenario-tests.json to declare test associations. The imported report's tested commit is user-declared and remains visible, including historical results, in Copy PR summary."
+          "summary": "- Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision."
         },
         {
-          "kind": "patch",
-          "summary": "Use Codex CLI (ACP) for unconfigured commands and new sessions. Repository setup offers Codex ACP first when installed. Existing selections take precedence, and both Claude adapters retain their supported settings."
+          "kind": "minor",
+          "summary": "- In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it."
         },
         {
-          "kind": "patch",
-          "summary": "Launch the standalone Workbench with `npx @openspec-ui/cli open workbench --cwd <project>` without cloning or building OpenSpec-UI. The command prints an authenticated localhost URL, accepts `--port` and stops on Ctrl+C. OpenSpec and agent executables remain separate prerequisites for operations that use them."
+          "kind": "minor",
+          "summary": "- In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary."
         }
       ]
     },
@@ -137,8 +161,8 @@
       "name": "Shared UI",
       "package": "@openspec-ui/webui",
       "public": false,
-      "version": "1.95.0",
-      "released_at": "2026-11-22T16:02:11.486Z",
+      "version": "1.96.0",
+      "released_at": "2026-11-30T13:41:28.962Z",
       "prerelease": false,
       "links": {
         "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/webui/CHANGELOG.md",
@@ -148,15 +172,27 @@
       "changes": [
         {
           "kind": "minor",
-          "summary": "Prepare CI Repair Task in PR Review gathers available failure details and missing expected checks, keeps their checked commit and source links, and provides a brief to copy to an agent. GitHub annotations and forge-reported messages may be partial; preparing a task does not start a run or modify the change."
+          "summary": "- Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal."
         },
         {
           "kind": "minor",
-          "summary": "Preview a GitHub, GitLab or Gitea issue and create a change with its source attached. The existing Propose stage reads the confirmed snapshot; running an agent still requires a separate action. Issues must belong to the workspace repository. Changed previews require confirmation again, and truncated requests are marked."
+          "summary": "- Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision."
         },
         {
           "kind": "minor",
-          "summary": "PR Review in openspec-ui-vscode and @openspec-ui/server can import JUnit XML and show individual test results for OpenSpec scenarios, including skipped, missing and ambiguous evidence. Commit scenario-tests.json to declare test associations. The imported report's tested commit is user-declared and remains visible, including historical results, in Copy PR summary."
+          "summary": "- In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it."
+        },
+        {
+          "kind": "minor",
+          "summary": "- In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary."
         }
       ]
     },
@@ -165,39 +201,59 @@
       "name": "CLI",
       "package": "@openspec-ui/cli",
       "public": true,
-      "version": "0.34.0",
-      "released_at": "2026-11-23T05:05:42Z",
+      "version": "0.35.0",
+      "released_at": "2026-11-30T13:57:53Z",
       "prerelease": false,
       "summary": "Run, validate and check OpenSpec changes from a terminal or CI.",
       "links": {
         "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/CHANGELOG.md",
         "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/README.md",
         "npm": "https://www.npmjs.com/package/@openspec-ui/cli",
-        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-cli@0.34.0"
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-cli@0.35.0"
       },
       "artifacts": [
         {
           "kind": "npm-tarball",
-          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-cli@0.34.0/openspec-ui-cli-0.34.0.tgz",
-          "size_bytes": 2874216,
-          "sha256": "aa0659a6adf157a491242d6ad20eb2ca2ad5076d2cf3a38846725daec717a117"
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-cli@0.35.0/openspec-ui-cli-0.35.0.tgz",
+          "size_bytes": 2926427,
+          "sha256": "6996606d0ee039b308e2674b694ef0096ec94cf4d65dc68dfe0dcc48d7244e87"
         }
       ],
       "changes": [
         {
           "kind": "minor",
-          "summary": "Launch the standalone Workbench with `npx @openspec-ui/cli open workbench --cwd <project>` without cloning or building OpenSpec-UI. The command prints an authenticated localhost URL, accepts `--port` and stops on Ctrl+C. OpenSpec and agent executables remain separate prerequisites for operations that use them."
+          "summary": "- Pipeline Apply reports paths changed outside the scope in committed `change-scope.json` before the next stage. The advisory uses the existing Apply checkpoint and shows when that checkpoint limits coverage."
         },
         {
           "kind": "minor",
-          "summary": "Preview a GitHub, GitLab or Gitea issue and create a change with its source attached. The existing Propose stage reads the confirmed snapshot; running an agent still requires a separate action. Issues must belong to the workspace repository. Changed previews require confirmation again, and truncated requests are marked."
+          "summary": "- Diagnose Workspace compares the installed OpenSpec version and your workspace instructions with optional version and fingerprint pins declared by the project."
         },
         {
-          "kind": "patch",
-          "summary": "Use Codex CLI (ACP) for unconfigured commands and new sessions. Repository setup offers Codex ACP first when installed. Existing selections take precedence, and both Claude adapters retain their supported settings."
+          "kind": "minor",
+          "summary": "- Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision."
+        },
+        {
+          "kind": "minor",
+          "summary": "- In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it."
+        },
+        {
+          "kind": "minor",
+          "summary": "- In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary."
         }
       ],
-      "tag": "openspec-ui-cli@0.34.0"
+      "tag": "openspec-ui-cli@0.35.0"
     }
   ]
 }
