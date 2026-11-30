@@ -3000,6 +3000,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
         const importReport = "Import JUnit XML";
         const importCi = "Import CI JUnit Report";
         const editFindings = "Edit Review Findings";
+        const shareFindings = "Share Review Findings";
         const prepareRepair = "Prepare CI Repair Task";
         const copyRepair = "Copy CI Repair Task";
         const mark = "Mark as reviewed";
@@ -3032,6 +3033,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           if (review.head !== undefined) actions.push(importReport);
           if (review.head !== undefined && review.ciJUnitForge !== undefined) actions.push(importCi);
           if (review.head !== undefined && review.findings !== undefined) actions.push(editFindings);
+          if (review.head !== undefined && review.canShareFindings) actions.push(shareFindings);
           if (review.head !== undefined && review.head !== review.lastReviewed) actions.push(mark);
           if (review.lastReviewed !== undefined) actions.push(sinceLastReview ? full : since);
           if (review.mappingChoices !== undefined && review.head !== undefined) actions.push(link);
@@ -3109,6 +3111,26 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           }
           if (action === since || action === full) {
             sinceLastReview = action === since;
+            continue;
+          }
+          if (action === shareFindings && review.head !== undefined) {
+            const head = review.head;
+            const planned = await readPrReview(root, item.changeName, { sinceLastReview, shareFindings: { mode: "preview", head } });
+            const preview = planned.findingsCommentPreview;
+            if (preview === undefined) continue;
+            const document = await vscode.workspace.openTextDocument({ language: "markdown", content: preview.body });
+            await vscode.window.showTextDocument(document, { preview: false });
+            const publish = "Publish Findings Comment";
+            const prompt = `${preview.updatesExisting ? "Update your comment" : "Post a comment"} as ${preview.author} on ${preview.destination}?`;
+            if (await vscode.window.showInformationMessage(prompt, { modal: true }, publish) !== publish
+                || await refusedAsAnothersChange(item.changeName, item.ownership)) continue;
+            const saved = await readPrReview(root, item.changeName, { sinceLastReview, shareFindings: { mode: "publish", head, revision: preview.revision } });
+            if (saved.findingsCommentDestination !== undefined) {
+              const openRequest = "Open Request";
+              if (await vscode.window.showInformationMessage("Review findings shared.", openRequest) === openRequest) {
+                await vscode.env.openExternal(vscode.Uri.parse(saved.findingsCommentDestination));
+              }
+            }
             continue;
           }
           if ((action === linkTest || action === repairTest) && review.head !== undefined) {

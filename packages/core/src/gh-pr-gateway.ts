@@ -4,6 +4,7 @@ import { readGitHubChecks, type GitHubCheckTarget, type GitHubChecksReport, type
 import { say, type MessageCode, type SaidMessage } from "./message-register.js";
 import { assertIssueNumber, readForgeIssue, type ForgeIssue } from "./forge-issue.js";
 import type { CiJUnitReport } from "./ci-junit.js";
+import { createReviewComments, type ReviewComments } from "./review-comments.js";
 
 /** A pull request's state as `gh` reports it. */
 export type BranchPullRequestState = "OPEN" | "CLOSED" | "MERGED";
@@ -368,6 +369,7 @@ export function createPullRequestGateway(options: PullRequestGatewayOptions): Pu
  * and Gitea implement the same, and nothing that uses it changes. */
 export interface Forge {
   readonly issueWebBase?: string;
+  readonly reviewComments?: ReviewComments;
   readIssue?(number: number): Promise<ForgeIssue>;
   readCiJUnit?(execution: number): Promise<CiJUnitReport>;
   /** What the forge is called, for a sentence that names it. */
@@ -451,6 +453,18 @@ export function createGitHubForge(options: GitHubForgeOptions): Forge {
     issueWebBase: "https://github.com",
     pullRequestsByBranch: () => listPullRequestsByBranch(options),
     ...(githubRepository === undefined ? {} : {
+      reviewComments: createReviewComments("GitHub", {
+        repo: `repos/${githubRepository}`, user: "user", web: `https://github.com/${githubRepository}`,
+      }, async (method, route, body) => {
+        const args = ["api", "--hostname", "github.com", "--method", method, route];
+        if (body !== undefined) args.push("--raw-field", `body=${body}`);
+        try {
+          const { stdout } = await exec(ghBinary, args, { cwd: options.cwd, signal: AbortSignal.timeout(15_000) });
+          return JSON.parse(stdout) as unknown;
+        } catch {
+          throw new Error(method === "GET" ? "GitHub did not return the findings comment or account." : "GitHub did not confirm the write. Preview the findings again before retrying.");
+        }
+      }),
       async readIssue(number: number) {
         assertIssueNumber(number);
         const { stdout } = await exec(ghBinary, ["api", "--hostname", "github.com", `repos/${githubRepository}/issues/${number}`],

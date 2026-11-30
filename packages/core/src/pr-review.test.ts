@@ -57,6 +57,36 @@ function openTarget(base: string, head: string): Promise<PullRequestsByBranch> {
 }
 
 describe("PR review", () => {
+  it("previews sharing findings for the matching published head and writes only on confirmation", async () => {
+    const { root, head, main } = await fixture();
+    const gitClient = openGit(root);
+    const findings = await readReviewFindings(gitClient, "demo");
+    await editReviewFindings(gitClient, "demo", head, {
+      kind: "add", head, revision: findings.revision, description: "Check checkout expiry",
+    });
+    const url = "https://example.invalid/owner/repo/pull/4";
+    const write = vi.fn().mockResolvedValue(undefined);
+    const current = vi.fn().mockResolvedValue({ author: { id: 1, name: "reviewer" } });
+    const targets = vi.fn().mockImplementation(() => openTarget(main, head));
+    const forge = async () => ({
+      name: "GitHub", pullRequestsByBranch: targets, reviewComments: { destination: () => url, current, write },
+    } as unknown as Forge);
+    const report = await readPrReview(root, "demo", { forge });
+    expect(report.canShareFindings).toBe(true);
+    expect(current).not.toHaveBeenCalled();
+    const shown = await readPrReview(root, "demo", { forge, shareFindings: { mode: "preview", head } });
+    const preview = shown.findingsCommentPreview!;
+    expect(preview.body).toContain("Check checkout expiry");
+    expect(preview.body).not.toContain("Comparison");
+    expect(write).not.toHaveBeenCalled();
+    const confirm = () => readPrReview(root, "demo", { forge, shareFindings: { mode: "publish", head, revision: preview.revision } });
+    targets.mockImplementationOnce(() => openTarget(main, main));
+    await expect(confirm()).rejects.toThrow("matching open request");
+    expect(write).not.toHaveBeenCalled();
+    expect((await confirm()).findingsCommentDestination).toBe(url);
+    expect(write).toHaveBeenCalledOnce();
+  });
+
   it("tracks a review findings lifecycle and guards stale worktree and ledger writes", async () => {
     const { root, head, main } = await fixture();
     const repository = openGit(root);

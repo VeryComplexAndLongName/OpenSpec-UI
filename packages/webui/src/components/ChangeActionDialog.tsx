@@ -21,7 +21,7 @@ import {
   type ChangeDispositionState,
   type JUnitImport,
 } from "@openspec-ui/core/browser";
-import { Clipboard, Download, Link2, Link2Off, ListChecks, Upload, Wrench } from "lucide-react";
+import { Clipboard, Download, Link2, Link2Off, ListChecks, Share2, Upload, Wrench } from "lucide-react";
 import { renderMarkdown } from "../markdown.js";
 import { ChangeHarnessSettingsView } from "./ChangeHarnessSettingsView.js";
 import type { HarnessSettingsApi } from "./harness-settings-parts.js";
@@ -100,7 +100,7 @@ export function ChangeActionDialog({ target, perform, harnessApi, onClose }: {
           onReviewAction={(selection) => {
             setCopyStatus("");
             send({ prReview: { ...selection, ...(checksRequested ? { refreshGitHubChecks: true } : {}),
-              ...(step.answer.kind === "pr-review" && step.answer.report.sinceLastReview && (selection.scenarioMapping || selection.junitImport || selection.junitMapping || selection.ciJUnitImport || selection.reviewFinding || selection.prepareCiRepairTask)
+              ...(step.answer.kind === "pr-review" && step.answer.report.sinceLastReview && (selection.scenarioMapping || selection.junitImport || selection.junitMapping || selection.ciJUnitImport || selection.reviewFinding || selection.shareFindings || selection.prepareCiRepairTask)
                 ? { sinceLastReview: true } : {}) } });
           }} />
       ) : step.answer.kind === "disposition" ? (
@@ -245,6 +245,15 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
         </button>}
       {editingFindings && onReviewAction && head && review.findings &&
         <ReviewFindingsForm key={head + review.findings.revision} head={head} findings={review.findings} onReviewAction={onReviewAction} />}
+      {onReviewAction && head && review.canShareFindings && !review.findingsCommentPreview &&
+        <button className="button" type="button" title="Share Review Findings" aria-label="Share Review Findings"
+          onClick={() => onReviewAction({ shareFindings: { mode: "preview", head } })}>
+          <Share2 size={16} aria-hidden="true" />
+        </button>}
+      {onReviewAction && head && review.findingsCommentPreview &&
+        <FindingsCommentPreview head={head} preview={review.findingsCommentPreview} sinceLastReview={review.sinceLastReview} onReviewAction={onReviewAction} />}
+      {review.findingsCommentDestination !== undefined &&
+        <p role="status">Findings shared on <a href={review.findingsCommentDestination} target="_blank" rel="noreferrer">the open request</a>.</p>}
       <span role="status">{copyStatus}</span>
       <div className="openspec-md-preview">{renderMarkdown(review.summary)}</div>
       {repair !== undefined && <details><summary>CI repair task draft</summary><pre aria-label="CI repair task draft"><code>{repair}</code></pre></details>}
@@ -276,6 +285,24 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
       </details> : <p>{review.truncated ? "The patch exceeds the display limit." : "No committed changes in this comparison."}</p>)}
     </>
   );
+}
+
+function FindingsCommentPreview({ head, preview, sinceLastReview, onReviewAction }: {
+  head: string;
+  preview: NonNullable<Extract<ChangeActionAnswer, { kind: "pr-review" }>["report"]["findingsCommentPreview"]>;
+  sinceLastReview?: boolean;
+  onReviewAction: (selection: NonNullable<ChangeActionInput["prReview"]>) => void;
+}): JSX.Element {
+  return <section aria-label="Preview findings comment">
+    <h4>Preview findings comment</h4>
+    <p>{preview.updatesExisting ? "Update your comment" : "Post a comment"} as <strong>{preview.author}</strong> on{" "}
+      <a href={preview.destination} target="_blank" rel="noreferrer">{preview.destination}</a>.</p>
+    <pre aria-label="Findings comment body"><code>{preview.body}</code></pre>
+    <button className="button primary" type="button" onClick={() => onReviewAction({
+      shareFindings: { mode: "publish", head, revision: preview.revision },
+    })}><Share2 size={16} aria-hidden="true" /> Publish Findings Comment</button>
+    <button className="button" type="button" onClick={() => onReviewAction(sinceLastReview ? { sinceLastReview: true } : {})}>Show PR Review</button>
+  </section>;
 }
 
 function ReviewFindingsForm({ head, findings, onReviewAction }: {

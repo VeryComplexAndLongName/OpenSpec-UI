@@ -220,6 +220,29 @@ describe("ChangeActionDialog", () => {
     expect(await screen.findByText("Test mapping saved")).toBeVisible();
   });
 
+  it("shows the destination and body before publishing a findings comment", async () => {
+    const head = "a".repeat(40);
+    const revision = "b".repeat(64);
+    const destination = "https://example.test/team/project/pulls/7";
+    const shown = { title: "Review", summary: "Review findings", diff: null, truncated: false, head, canShareFindings: true };
+    const perform = vi.fn<PerformChangeAction>()
+      .mockResolvedValueOnce({ kind: "pr-review", report: shown })
+      .mockResolvedValueOnce({ kind: "pr-review", report: { ...shown, findingsCommentPreview: {
+        destination, author: "reviewer", body: "Check checkout expiry", revision, updatesExisting: false,
+      } } })
+      .mockResolvedValueOnce({ kind: "pr-review", report: { ...shown, findingsCommentDestination: destination } });
+    const target = { action: "showPrReview" as const, changeName: "demo" };
+    render(<ChangeActionDialog target={target} perform={perform} onClose={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Share Review Findings" }));
+    expect(perform).toHaveBeenLastCalledWith(target, { prReview: { shareFindings: { mode: "preview", head } } });
+    expect(await screen.findByLabelText("Findings comment body")).toHaveTextContent("Check checkout expiry");
+    expect(screen.getByRole("link", { name: destination })).toHaveAttribute("href", destination);
+    expect(perform).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Publish Findings Comment" }));
+    expect(perform).toHaveBeenLastCalledWith(target, { prReview: { shareFindings: { mode: "publish", head, revision } } });
+    expect(await screen.findByRole("link", { name: "the open request" })).toHaveAttribute("href", destination);
+  });
+
   it("sends a reading action at once and shows what came back", async () => {
     const perform = vi.fn<PerformChangeAction>(async () => ({ kind: "report", title: "Show Ancestry demo", markdown: "- **older** change" }));
     render(<ChangeActionDialog target={{ action: "showAncestry", changeName: "demo" }} perform={perform} onClose={() => undefined} />);

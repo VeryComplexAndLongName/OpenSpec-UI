@@ -11,6 +11,7 @@ import { readGitHubChecks, type GitHubCheckTarget, type ReviewCheckOptions } fro
 import { readGiteaReviewChecks, readGitLabReviewChecks } from "./http-review-checks.js";
 import { assertIssueNumber, readForgeIssue } from "./forge-issue.js";
 import { readGiteaJUnit, readGitLabJUnit } from "./ci-junit.js";
+import { createReviewComments } from "./review-comments.js";
 
 export type FetchLike = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: "error" }) => Promise<{
   ok: boolean;
@@ -29,6 +30,10 @@ export interface HttpForgeOptions {
   fetch?: FetchLike;
   /** Test seam: how long to wait between two readings. */
   sleep?: (ms: number) => Promise<void>;
+}
+
+function repositoryWeb(options: HttpForgeOptions): string {
+  return options.base.replace(/[/]+$/u, "") + "/" + options.path.split("/").map(encodeURIComponent).join("/");
 }
 
 /** The forge refused, in the register's words under their identifier. The
@@ -123,6 +128,9 @@ export function createGiteaForge(options: HttpForgeOptions): Forge {
   return {
     name: "Gitea",
     issueWebBase: options.base,
+    ...(options.token ? { reviewComments: createReviewComments("Gitea", {
+      repo: api, user: `${options.base.replace(/[/]+$/u, "")}/api/v1/user`, web: repositoryWeb(options),
+    }, (method, url, body) => call(options, headers(), method, url, body === undefined ? undefined : { body }, AbortSignal.timeout(15_000), "error")) } : {}),
     async readCiJUnit(execution) {
       if (!options.token) throw new ForgeRefusal(say("OSW-NET-001", { token: options.tokenName }));
       return readGiteaJUnit({ api, repository: new URL(api).origin + "/" + options.path, headers: headers() }, execution);
@@ -209,6 +217,9 @@ export function createGitLabForge(options: HttpForgeOptions): Forge {
   return {
     name: "GitLab",
     issueWebBase: options.base,
+    ...(options.token ? { reviewComments: createReviewComments("GitLab", {
+      repo: api, user: `${options.base.replace(/[/]+$/u, "")}/api/v4/user`, web: repositoryWeb(options),
+    }, (method, url, body) => call(options, headers(), method, url, body === undefined ? undefined : { body }, AbortSignal.timeout(15_000), "error")) } : {}),
     async readCiJUnit(execution) {
       if (!options.token) throw new ForgeRefusal(say("OSW-NET-001", { token: options.tokenName }));
       return readGitLabJUnit({ api, repository: new URL(api).origin + "/" + options.path, headers: headers() }, execution);
@@ -329,6 +340,9 @@ export function createGitHubApiForge(options: HttpForgeOptions & { apiBase?: str
   return {
     name: "GitHub",
     issueWebBase: options.base,
+    ...(options.token ? { reviewComments: createReviewComments("GitHub", {
+      repo: api, user: `${apiBase}/user`, web: repositoryWeb(options),
+    }, (method, url, body) => call(options, headers(), method, url, body === undefined ? undefined : { body }, AbortSignal.timeout(15_000), "error")) } : {}),
     async readIssue(number) {
       assertIssueNumber(number);
       return readForgeIssue(await call(options, headers(), "GET", `${api}/issues/${number}`, undefined, AbortSignal.timeout(15_000), "error"), number, "github");
