@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { simpleGit } from "simple-git";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AgentAdapter, type AgentRunner, createAgentRunner } from "./agent-runner.js";
 import { DEFAULT_AGENT_ID } from "./agents/registry.js";
@@ -15,6 +16,7 @@ import { writeChangeHarnessConfig, writeGlobalHarnessConfig } from "./harness-co
 import type { AllowlistConfig } from "./security.js";
 import { FileAuditLog, InMemoryAuditLog, auditLogPath, type AuditEntry } from "./security.js";
 import * as prReview from "./pr-review.js";
+import { gitIsolationOptions } from "./test-support/git-isolation.js";
 
 // every-varying-check-has-a-budget:
 // measured 2026-09-05 at 1.0s idle and 19.0s under deliberate 8-worker
@@ -1269,6 +1271,38 @@ describe("HarnessChainRunner — an implementing run that ticked nothing (a-done
     const verifyIndex = events.findIndex((event) => event.kind === "stageStarted" && event.stage === "verify");
     expect(reportIndex).toBeGreaterThanOrEqual(0);
     expect(reportIndex).toBeLessThan(verifyIndex);
+  });
+
+  it("reports scope changes after Apply and before Verify using the starting committed declaration", async () => {
+    const root = await temporaryRoot();
+    await writeTasks(root, 1, 0);
+    const declaration = "openspec/changes/demo/change-scope.json";
+    await writeFile(path.join(root, declaration), '{"paths":["src/"]}');
+    await writeFile(path.join(root, "preexisting.txt"), "initial");
+    const options = await gitIsolationOptions();
+    const git = simpleGit(root, { ...options, config: [...options.config, "user.name=Fixture", "user.email=fixture@example.test"] });
+    await git.init();
+    await git.add([declaration, "preexisting.txt"]);
+    await git.commit("Declare scope");
+    const startingHead = await git.revparse(["HEAD"]);
+    await writeFile(path.join(root, "preexisting.txt"), "dirty before Apply");
+
+    const { events, kinds } = await runChain(root, async () => {
+      await doSomeWork(root, 1);
+      await writeFile(path.join(root, "unplanned.txt"), "new outside scope");
+      await writeFile(path.join(root, declaration), '{"paths":["src/","unplanned.txt"]}');
+    });
+
+    expect(kinds).toEqual(["implement", "verify"]);
+    const report = events.findIndex((e) => e.kind === "progress" && e.message.startsWith("Apply scope check"));
+    const verify = events.findIndex((e) => e.kind === "stageStarted" && e.stage === "verify");
+    expect(report).toBeGreaterThanOrEqual(0);
+    expect(report).toBeLessThan(verify);
+    expect(events[report]).toMatchObject({
+      message: expect.stringContaining('1 observed path(s) outside declared scope ("unplanned.txt")'),
+    });
+    expect(await git.revparse(["HEAD"])).toBe(startingHead);
+    expect(await readFile(path.join(root, "preexisting.txt"), "utf8")).toBe("dirty before Apply");
   });
 
   it("says nothing of changed files when the run changed no file", async () => {
