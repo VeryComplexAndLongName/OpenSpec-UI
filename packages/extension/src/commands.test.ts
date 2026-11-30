@@ -3576,6 +3576,28 @@ describe("PR Review JUnit command adapter", () => {
 });
 
 describe("PR Review findings command adapter", () => {
+  it.each([true, false])("publishes the findings comment only after native confirmation (%s)", async (confirm) => {
+    const head = "a".repeat(40);
+    const revision = "b".repeat(64);
+    const destination = "https://example.test/team/project/pulls/7";
+    const report = { title: "Review", summary: "Review findings", diff: null, truncated: false, head, canShareFindings: true };
+    readPrReviewMock.mockResolvedValue({ ...report, findingsCommentDestination: destination })
+      .mockResolvedValueOnce(report).mockResolvedValueOnce({ ...report, findingsCommentPreview: {
+        destination, author: "reviewer", body: "Check checkout expiry", revision, updatesExisting: false,
+      } });
+    vscodeMock.window.showInformationMessage.mockResolvedValueOnce("Share Review Findings")
+      .mockResolvedValueOnce(confirm ? "Send Review Findings" : undefined).mockResolvedValueOnce(undefined);
+    registerCommands(makeContext() as unknown as import("vscode").ExtensionContext, makeDeps());
+    await vscodeMock._registeredCommands.get("openspec-ui.showPrReview")?.({
+      contextValue: "openspec-ui.activeChange", changeName: "findings-demo", archived: false,
+    });
+    expect(readPrReviewMock).toHaveBeenNthCalledWith(2, "/workspace/repo", "findings-demo",
+      { sinceLastReview: false, shareFindings: { mode: "preview", head } });
+    expect(vscodeMock.window.showInformationMessage).toHaveBeenCalledWith(
+      expect.stringContaining(destination), { modal: true }, "Send Review Findings");
+    expect(readPrReviewMock.mock.calls.filter((call) => call[2].shareFindings?.mode === "publish")).toHaveLength(Number(confirm));
+  });
+
   it("saves a new finding against the head and ledger revision shown to the reviewer", async () => {
     const head = "a".repeat(40);
     const revision = "b".repeat(64);

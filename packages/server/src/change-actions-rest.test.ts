@@ -77,7 +77,7 @@ describe("a change's actions, for the standalone app's cards", () => {
     });
   });
 
-  it.each([{ scenarioMapping: { mode: "save" } }, { junitMapping: { mode: "save" } }, { ciJUnitImport: { head: "a".repeat(40), execution: 7 } }, { reviewFinding: { kind: "add" } },
+  it.each([{ scenarioMapping: { mode: "save" } }, { junitMapping: { mode: "save" } }, { ciJUnitImport: { head: "a".repeat(40), execution: 7 } }, { reviewFinding: { kind: "add" } }, { shareFindings: { mode: "publish" } },
     { junitImport: { head: "a".repeat(40), testedCommit: "a".repeat(40), xml: "<testsuite/>" } }])("uses the worktree write guard for a PR Review write %j", async (prReview) => {
     const workspace = os.tmpdir();
     const refusal = "The worktree records do not check out.";
@@ -184,6 +184,57 @@ describe("a change's actions, for the standalone app's cards", () => {
       expect(JSON.parse(await readFile(file, "utf8")).scenarios).toEqual([{
         ...choices.scenarios[0], tests: [{ classname: "Session", name: "expires" }, test, oldTest],
       }]);
+    });
+  }, 45_000);
+
+  it("previews and confirms findings through authenticated HTTP with a simulated forge", async () => {
+    await withServer(async (post, workspace) => {
+      const exec = promisify(execFile);
+      const git = async (...args: string[]) => (await exec("git", [...await gitIsolationArgs(), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", ...args], { cwd: workspace })).stdout.trim();
+      await git("init", "-b", "main"); await git("add", "."); await git("commit", "-m", "Fixture");
+      await git("switch", "-c", "demo"); await git("remote", "add", "origin", "https://github.com/org/app.git");
+      const head = await git("rev-parse", "HEAD");
+      const actualFetch = globalThis.fetch.bind(globalThis);
+      const api = "https://api.github.com/repos/org/app";
+      const commentUrl = api + "/issues/4/comments";
+      const posted = vi.fn();
+      vi.stubEnv("GITHUB_TOKEN", "findings-fixture");
+      const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url.startsWith("http://127.0.0.1:")) return actualFetch(input, init);
+        if (url === "https://api.github.com/user") return Response.json({ id: 2, login: "reviewer" });
+        if (url.startsWith(api + "/pulls?")) return Response.json([{ number: 4, state: "open",
+          head: { ref: "demo", sha: head, repo: { id: 1 } }, base: { ref: "main", sha: head, repo: { id: 1 } },
+        }]);
+        if (url.startsWith(commentUrl + "?")) return Response.json([]);
+        if (url === commentUrl && init?.method === "POST") {
+          const { body } = JSON.parse(String(init.body));
+          posted(body);
+          return Response.json({ id: 9, body, user: { id: 2 } });
+        }
+        return new Response(null, { status: 404 });
+      });
+      const action = (prReview: Record<string, unknown> = {}) => post({
+        action: "showPrReview", changeName: "demo", cwd: workspace, input: { prReview },
+      });
+      try {
+        const initial = await action();
+        expect(initial.status).toBe(200);
+        const { findings } = (await initial.json()).report;
+        const added = await action({ reviewFinding: { kind: "add", head, revision: findings.revision, description: "Check the expiry scenario" } });
+        expect(added.status).toBe(200);
+        const preview = await action({ shareFindings: { mode: "preview", head } });
+        expect(preview.status).toBe(200);
+        const comment = (await preview.json()).report.findingsCommentPreview;
+        expect(comment.destination).toBe("https://github.com/org/app/pull/4");
+        expect(comment.body).toContain("Check the expiry scenario");
+        expect(posted).not.toHaveBeenCalled();
+        const published = await action({ shareFindings: { mode: "publish", head, revision: comment.revision } });
+        expect(published.status).toBe(200);
+        expect((await published.json()).report.findingsCommentDestination).toBe(comment.destination);
+        expect(posted).toHaveBeenCalledOnce();
+        expect(posted).toHaveBeenCalledWith(comment.body);
+      } finally { fetch.mockRestore(); vi.unstubAllEnvs(); }
     });
   }, 45_000);
 

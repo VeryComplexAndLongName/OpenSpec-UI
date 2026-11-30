@@ -16,6 +16,8 @@ import { say } from "./message-register.js";
 import { editJUnitMapping, importJUnit, readJUnitReview, type JUnitMappingChoices, type JUnitMappingPreview, type JUnitRepairChoices } from "./junit-evidence.js";
 import { readRepositoryAuditEntries } from "./repository-audit.js";
 import { editReviewFindings, readReviewFindings, type ReviewFindings } from "./review-findings.js";
+import type { ReviewComments } from "./review-comments.js";
+import { shareFindingsComment, shareFindingsRequest, type FindingsCommentPreview } from "./review-findings-share.js";
 import { readScenarioEvidence, scenarioCheckState } from "./scenario-evidence.js";
 import { editScenarioMapping, type ScenarioMappingChoices, type ScenarioMappingPreview } from "./scenario-mapping-edit.js";
 import type { AuditEntry } from "./security.js";
@@ -48,6 +50,9 @@ export interface PrReviewReport {
   junitMappingPreview?: JUnitMappingPreview;
   ciJUnitForge?: "Gitea" | "GitLab";
   findings?: ReviewFindings;
+  canShareFindings?: boolean;
+  findingsCommentPreview?: FindingsCommentPreview;
+  findingsCommentDestination?: string;
   ciRepairTask?: string;
 }
 
@@ -198,6 +203,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
   junitMapping?: unknown;
   ciJUnitImport?: unknown;
   reviewFinding?: unknown;
+  shareFindings?: unknown;
   prepareCiRepairTask?: boolean;
 } = {}): Promise<PrReviewReport> {
   if (!isValidChangeName(changeName)) throw new Error("Choose an active OpenSpec change.");
@@ -208,6 +214,12 @@ export async function readPrReview(root: string, changeName: string, sources: {
   const title = `PR Review for ${changeName}`;
   const git = openGit(root);
   const head = await resolveCommit(git, "HEAD");
+  const shareRequest = sources.shareFindings === undefined ? undefined : shareFindingsRequest.parse(sources.shareFindings);
+  if (shareRequest && (shareRequest.head !== head || sources.reviewFinding !== undefined || sources.ciJUnitImport !== undefined
+      || sources.junitImport !== undefined || sources.markReviewedCommit !== undefined
+      || sources.junitMapping !== undefined || sources.scenarioMapping !== undefined)) {
+    throw new Error("Share findings as a separate action from the current PR Review.");
+  }
   if (sources.reviewFinding !== undefined && (sources.ciJUnitImport !== undefined || sources.junitImport !== undefined
       || sources.markReviewedCommit !== undefined || sources.junitMapping !== undefined || sources.scenarioMapping !== undefined)) {
     throw new Error("Record the review finding in a separate action.");
@@ -234,6 +246,8 @@ export async function readPrReview(root: string, changeName: string, sources: {
   let forgeName = "GitHub";
   let ciJUnitForge: PrReviewReport["ciJUnitForge"];
   let ciImported = false;
+  let findingsTarget: { comments: ReviewComments; number: number; verify: () => Promise<void> } | undefined;
+  const readOrigin = () => git.raw(["remote", "get-url", "origin"]).then((url) => url.trim());
   let comparison: Awaited<ReturnType<typeof compare>> = { kind: "unavailable", reason: say("OSW-CHG-004").text };
   if (head !== undefined) {
     const [branchRef, dirty, remotes] = await Promise.all([
@@ -245,8 +259,12 @@ export async function readPrReview(root: string, changeName: string, sources: {
     heading.push(`- Reviewed head: ${literal(head)}${branch ? ` on ${literal(branch)}` : " (detached)"}.`);
     if (dirty) heading.push("- Uncommitted working-tree changes are excluded.");
     const remote = remotes.split(/\r?\n/u).includes("origin");
-    const forge = remote && ((branch && (sources.pullRequests === undefined || refreshChecks)) || ciRequest !== undefined)
-      ? await (sources.forge ?? forgeFor)(root).catch(() => undefined) : undefined;
+    const origin = shareRequest ? await readOrigin().catch(() => undefined) : undefined;
+    const resolveForge = sources.forge ?? (shareRequest
+      ? (directory: string) => forgeFor(directory, { remoteUrl: async () => origin })
+      : forgeFor);
+    const forge = remote && ((branch && (sources.pullRequests === undefined || refreshChecks || shareRequest)) || ciRequest !== undefined)
+      ? await resolveForge(root).catch(() => undefined) : undefined;
     forgeName = forge?.name ?? forgeName;
     if (forge?.readCiJUnit && (forge.name === "Gitea" || forge.name === "GitLab")) ciJUnitForge = forge.name;
     if (ciRequest && ciJUnitForge && forge?.readCiJUnit) {
@@ -259,6 +277,22 @@ export async function readPrReview(root: string, changeName: string, sources: {
     const targets = read?.available ? read.openTargets?.get(branch) ?? [] : [];
     const target = targets.length === 1 && targets[0]?.baseBranch ? targets[0] : undefined;
     if (target !== undefined) {
+      if (target.headCommit === head && forge?.reviewComments) {
+        findingsTarget = {
+          comments: forge.reviewComments, number: target.number,
+          async verify() {
+            const [current, currentOrigin, currentBranch, read] = await Promise.all([
+              resolveCommit(git, "HEAD"), readOrigin(), git.raw(["symbolic-ref", "--quiet", "--short", "HEAD"]),
+              forge.pullRequestsByBranch(),
+            ]);
+            const currentTargets = read.available ? read.openTargets?.get(branch) : undefined;
+            if (current !== head || currentOrigin !== origin || currentBranch.trim() !== branch
+                || currentTargets?.length !== 1 || currentTargets[0]?.number !== target.number || currentTargets[0].headCommit !== head) {
+              throw new Error("The matching open request or its reviewed commit changed. Open a fresh preview.");
+            }
+          },
+        };
+      }
       const noun = forgeName === "GitLab" ? "Merge request" : "PR";
       heading.push(`- ${noun} #${target.number} targets ${literal(target.baseBranch)}${target.baseCommit === undefined ? " (locally known target ref)" : ""}.`);
       if (target.headCommit && COMMIT.test(target.headCommit) && target.headCommit !== head) {
@@ -381,6 +415,26 @@ export async function readPrReview(root: string, changeName: string, sources: {
       if (last) findingLines.push(`  - ${last.action === "reopen" ? "Reopened" : "Decision"} on ${literal(last.commit)}: ${literal(last.note)}.`);
     }
   }
+  const canShareFindings = findingsTarget !== undefined && (findings?.entries.length ?? 0) > 0;
+  let findingsCommentPreview: FindingsCommentPreview | undefined;
+  let findingsCommentDestination: string | undefined;
+  if (shareRequest) {
+    if (!findingsTarget || !findings?.entries.length) {
+      throw new Error("Sharing requires local findings and one matching open request on the published commit.");
+    }
+    const selected = findingsTarget;
+    const revision = findings.revision;
+    const result = await shareFindingsComment(shareRequest, selected.comments, selected.number, {
+      change: changeName, lines: findingLines, revision,
+    }, async () => {
+      await selected.verify();
+      if ((await readReviewFindings(git, changeName)).revision !== revision) {
+        throw new Error("The local findings changed. Open a fresh preview.");
+      }
+    });
+    if ("preview" in result) findingsCommentPreview = result.preview;
+    else findingsCommentDestination = result.destination;
+  }
   const repair = sources.prepareCiRepairTask ? prepareCiRepairTask(changeName, head, forgeName, forgeReport) : undefined;
   const summary = [...heading, "", ...evidence(entries, changeName, head),
     ...(refreshChecks ? ["", `### ${forgeName} checks`, "", ...checks] : []),
@@ -400,5 +454,8 @@ export async function readPrReview(root: string, changeName: string, sources: {
     ...(junitMappingPreview === undefined ? {} : { junitMappingPreview }),
     ...(ciJUnitForge === undefined ? {} : { ciJUnitForge }),
     ...(findings === undefined ? {} : { findings }),
+    ...(canShareFindings ? { canShareFindings } : {}),
+    ...(findingsCommentPreview === undefined ? {} : { findingsCommentPreview }),
+    ...(findingsCommentDestination === undefined ? {} : { findingsCommentDestination }),
     ...(repair?.task === undefined ? {} : { ciRepairTask: repair.task }) };
 }

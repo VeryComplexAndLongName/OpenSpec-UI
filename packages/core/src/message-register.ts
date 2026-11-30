@@ -207,6 +207,13 @@ export const MESSAGES = {
     todo: "Restore the change or replace this archive pull request without it.",
   },
 
+  "OSW-CHG-037": {
+    level: "info",
+    text: "Review findings shared.",
+    why: "The forge confirmed the findings comment after the reviewer approved the preview.",
+    todo: "Open the request to read the shared findings.",
+  },
+
   // GIT: git, branches, worktrees, push, pull requests
   // (a-change-is-committed-where-it-is-made).
   "OSW-GIT-001": {

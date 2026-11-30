@@ -21,3 +21,21 @@ reopen PR Review before submitting a decision.
 Findings are stored locally for the change and available from linked worktrees.
 Use **Copy PR summary** to share them with the rest of the review. A saved
 finding does not change the working tree or post to the forge.
+
+## Share findings with another reviewer
+
+Open PR Review on the commit published to the unique open request for the
+change. Choose **Share Review Findings**. Check the account, request URL and
+comment body, then choose **Send Review Findings**. For example, a
+teammate can read that the session expiry finding was fixed on one commit
+and verified on another. A new preview after further review updates your
+existing Workbench comment for this change.
+
+The action uses the existing GitHub, Gitea or GitLab credentials with
+permission to comment on the request. The preview contains the findings,
+their decisions and commit references. The full PR diff and test output are
+outside the comment. The reviewer's local ledger is kept in their checkout.
+
+If the request, account or findings move while the preview is open, open
+a fresh preview before publishing. After an unconfirmed network result,
+preview again to see whether the forge already has your comment.
