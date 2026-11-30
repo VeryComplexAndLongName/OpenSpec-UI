@@ -299,6 +299,14 @@ Why: The proposal was deferred, cancelled or could not be read after this archiv
 
 What to do: Restore the change or replace this archive pull request without it.
 
+### OSW-CHG-037
+
+> info: Review findings shared.
+
+Why: The forge confirmed the findings comment after the reviewer approved the preview.
+
+What to do: Open the request to read the shared findings.
+
 ## RUN: runs, chains, stages, checkpoints, limits
 
 ### OSW-RUN-001

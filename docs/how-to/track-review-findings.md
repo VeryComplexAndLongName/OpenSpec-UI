@@ -26,7 +26,7 @@ finding does not change the working tree or post to the forge.
 
 Open PR Review on the commit published to the unique open request for the
 change. Choose **Share Review Findings**. Check the account, request URL and
-comment body, then choose **Publish Findings Comment**. For example, a
+comment body, then choose **Send Review Findings**. For example, a
 teammate can read that the session expiry finding was fixed on one commit
 and verified on another. A new preview after further review updates your
 existing Workbench comment for this change.

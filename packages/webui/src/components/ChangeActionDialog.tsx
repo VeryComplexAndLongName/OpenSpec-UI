@@ -300,7 +300,7 @@ function FindingsCommentPreview({ head, preview, sinceLastReview, onReviewAction
     <pre aria-label="Findings comment body"><code>{preview.body}</code></pre>
     <button className="button primary" type="button" onClick={() => onReviewAction({
       shareFindings: { mode: "publish", head, revision: preview.revision },
-    })}><Share2 size={16} aria-hidden="true" /> Publish Findings Comment</button>
+    })}><Share2 size={16} aria-hidden="true" /> Send Review Findings</button>
     <button className="button" type="button" onClick={() => onReviewAction(sinceLastReview ? { sinceLastReview: true } : {})}>Show PR Review</button>
   </section>;
 }

@@ -238,7 +238,7 @@ describe("ChangeActionDialog", () => {
     expect(await screen.findByLabelText("Findings comment body")).toHaveTextContent("Check checkout expiry");
     expect(screen.getByRole("link", { name: destination })).toHaveAttribute("href", destination);
     expect(perform).toHaveBeenCalledTimes(2);
-    fireEvent.click(screen.getByRole("button", { name: "Publish Findings Comment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send Review Findings" }));
     expect(perform).toHaveBeenLastCalledWith(target, { prReview: { shareFindings: { mode: "publish", head, revision } } });
     expect(await screen.findByRole("link", { name: "the open request" })).toHaveAttribute("href", destination);
   });

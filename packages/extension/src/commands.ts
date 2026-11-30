@@ -3120,14 +3120,14 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
             if (preview === undefined) continue;
             const document = await vscode.workspace.openTextDocument({ language: "markdown", content: preview.body });
             await vscode.window.showTextDocument(document, { preview: false });
-            const publish = "Publish Findings Comment";
+            const publish = "Send Review Findings";
             const prompt = `${preview.updatesExisting ? "Update your comment" : "Post a comment"} as ${preview.author} on ${preview.destination}?`;
             if (await vscode.window.showInformationMessage(prompt, { modal: true }, publish) !== publish
                 || await refusedAsAnothersChange(item.changeName, item.ownership)) continue;
             const saved = await readPrReview(root, item.changeName, { sinceLastReview, shareFindings: { mode: "publish", head, revision: preview.revision } });
             if (saved.findingsCommentDestination !== undefined) {
               const openRequest = "Open Request";
-              if (await vscode.window.showInformationMessage("Review findings shared.", openRequest) === openRequest) {
+              if (await vscode.window.showInformationMessage(say("OSW-CHG-037").text, openRequest) === openRequest) {
                 await vscode.env.openExternal(vscode.Uri.parse(saved.findingsCommentDestination));
               }
             }
