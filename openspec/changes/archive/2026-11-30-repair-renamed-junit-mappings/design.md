@@ -21,3 +21,9 @@ commit and the mapping bytes. A source row newly resolved to a current scenario
 or changed since the preview must be reviewed again. Paths and mapping size
 remain subject to the existing transaction checks. Workbench never commits
 the repair on the user's behalf.
+
+## Verification
+
+Full Gitea Quality run 9485 passed on implementation head 22a65118782e5364b6677df9a145734f91b4dc5e.
+
+Reviewed the unresolved mapping distinction, explicit source and target selection, duplicate testcase handling, and the checked-out revision and file checks in the existing mapping transaction. The standalone HTTP and native UI flows both preview before saving. The repair moves exact testcase identities and preserves the report revision.
