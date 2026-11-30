@@ -27,3 +27,10 @@ Reuse the established worktree mutation guard in standalone and VS Code.
 Read and render finding text as data. Submit as the configured account only
 when the user confirms. The test suite uses a local Git fixture and stubbed
 forge responses.
+
+## Verification
+
+Full Gitea Quality run 9539 passed on implementation head e0b58934c93d8109695a9e33631649b23d9c5e0b.
+
+Reviewed the explicit findings comment preview and publish action. It pins the destination, authenticated account, review revision and previous comment, rechecks the unique matching open request, uses the worktree guard, and only updates the reviewer's own marked comment. The local scenarios include an authenticated HTTP round trip against a stubbed forge, no live comment.
+The first Gitea run found the confirmation label and success notification outside the existing UI vocabulary and message register. The corrected label and registered notification pass those targeted checks and preserve the same confirmation behavior.

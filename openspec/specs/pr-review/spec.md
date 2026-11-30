@@ -254,3 +254,49 @@ include these records in Copy PR summary and qualify older verification.
 
 - **WHEN** the displayed head or ledger revision differs from its current value
 - **THEN** the write is refused and the current ledger is preserved
+
+### Requirement: PR Review can repair unresolved JUnit mappings
+
+PR Review SHALL show JUnit associations whose scenario identity is absent from
+the reviewed delta and SHALL continue to show evidence for structurally valid
+associations to current scenarios. It SHALL support previewing and confirming a
+move to an explicitly selected current scenario. The repair SHALL preserve
+exact testcase identities and existing evidence attribution.
+
+#### Scenario: A renamed heading leaves an unresolved mapping
+
+- **WHEN** one mapping names a scenario that is absent from the reviewed commit and another maps to a current scenario
+- **THEN** PR Review identifies the unresolved association and continues to show evidence for the current scenario
+
+#### Scenario: A reviewer repairs the association
+
+- **WHEN** the reviewer selects an unresolved association and a current scenario, previews the proposed file edit and confirms it
+- **THEN** the association moves to the selected scenario, duplicate testcase identities are avoided, and unrelated associations remain intact
+
+#### Scenario: The review or file changed after preview
+
+- **WHEN** the reviewed commit or mapping file changes after preview
+- **THEN** the repair refuses to write and requires a fresh preview
+
+### Requirement: PR Review can share findings in a forge comment
+
+PR Review SHALL offer a preview of a findings comment on a uniquely matched
+open pull request or merge request when its published head equals the
+reviewed commit. The preview SHALL show the destination and body. Only after
+confirmation SHALL Workbench create the authenticated user's comment or update
+the same user's existing Workbench comment for that change.
+
+#### Scenario: A reviewer hands findings off to a colleague
+
+- **WHEN** the reviewer previews and confirms a findings comment for the same published and reviewed commit
+- **THEN** the request shows the reviewer-owned message with finding status, location when present, and relevant commits
+
+#### Scenario: A reviewer shares another revision or state
+
+- **WHEN** the reviewer confirms another current preview for the same request and their Workbench comment exists
+- **THEN** Workbench updates that comment by its identifier and leaves other comments alone
+
+#### Scenario: The confirmation is stale or ambiguous
+
+- **WHEN** the target, head, local findings, author, or previous comment changes after preview, or the matching comment cannot be identified unambiguously
+- **THEN** Workbench refuses to write and asks the reviewer to refresh

@@ -10,3 +10,5 @@
 - Node 24.21.0 and npm 10.9.0 ran the focused JUnit cases. Core passed 21 tests, the web review passed 5, the native VS Code adapter passed 6, and the authenticated server contract passed 3 on an isolated repeat.
 - Core exercised the real Git mapping transaction. The server exercised preview and save over HTTP and preserved the original association and an unrelated draft edit. The web and native adapter cases exercised the confirmation flow.
 - ESLint passed on the nine changed TypeScript paths. The four affected TypeScript workspace checks, changeset lint, strict OpenSpec validation and git diff whitespace checks passed.
+
+Full Gitea Quality run 9485 passed on implementation head 22a65118782e5364b6677df9a145734f91b4dc5e.
