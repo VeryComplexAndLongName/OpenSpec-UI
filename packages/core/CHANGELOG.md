@@ -1,5 +1,18 @@
 # @openspec-ui/core
 
+## 0.152.0
+
+### Minor Changes
+
+- d504997: - Pipeline Apply reports paths changed outside the scope in committed `change-scope.json` before the next stage. The advisory uses the existing Apply checkpoint and shows when that checkpoint limits coverage.
+- ab28363: - Diagnose Workspace compares the installed OpenSpec version and your workspace instructions with optional version and fingerprint pins declared by the project.
+- 0bb1321: - Put a change aside as deferred or cancelled from the Pipeline, record why, and restore it without archiving the proposal.
+- 0bb1321: - Import JUnit into PR Review by Gitea Actions run ID or GitLab job ID. Scenario results show their CI source and the recorded checkout revision.
+- 3c778ff: - In PR Review, search an imported JUnit report, select a testcase for an OpenSpec scenario, and preview the mapping before saving it.
+- 22a6511: - In PR Review, see which JUnit mappings point to a scenario heading that is absent. Select the current scenario and preview the mapping repair before saving, keeping the former scenario's exact testcase associations.
+- e345e8f: - Preview and share a PR Review findings comment with your team on Gitea, GitLab or GitHub. Publish explicitly and update your own Workbench comment as findings change.
+- b643db0: - Record and resolve individual PR Review findings. Track the file, correction commit and reviewer decision, then include the findings in Copy PR summary.
+
 ## 0.151.0
 
 ### Minor Changes
