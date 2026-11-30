@@ -27,3 +27,7 @@ commits and unmanaged external runs are outside this MVP.
 
 Test the shared path matcher, the pre-Apply baseline, outside-path reporting,
 declaration changes during Apply, and event order through the Harness.
+
+## Verification
+
+Gitea Quality run 9356 passed on implementation head d504997a890f688965ed3e014a044bad06c98a8a. Reviewed the Apply integration and both host consumers of the existing progress event. The starting commit fixes the scope for the stage. The finalized checkpoint compares file contents over Apply, preserves the preexisting worktree baseline, and treats skipped or unavailable evidence explicitly. The report is bounded, labels the comparison advisory, and does not introduce a Git write or alter an existing confirmation requirement. The focused real-Git Harness case verifies that it appears before Verify.
