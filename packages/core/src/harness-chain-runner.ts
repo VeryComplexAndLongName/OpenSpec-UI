@@ -24,6 +24,7 @@ import path from "node:path";
 import { describeContextShare, formatTokenCount, readAcpContextGauge } from "./acp-context-gauge.js";
 import { readAcpStreamedText } from "./acp-streamed-text.js";
 import type { AdapterInvocation, AgentRunner } from "./agent-runner.js";
+import { applyScopeMessage, readApplyScope } from "./change-scope.js";
 import { captureCheckpoint, finalizeCheckpoint, type WorkbenchCheckpoint } from "./checkpoint.js";
 import {
   buildGhPrCreateInvocation,
@@ -1232,6 +1233,7 @@ export class HarnessChainRunner {
       };
       state.returnReason = undefined;
 
+      const declaredApplyScope = stage === "apply" ? await readApplyScope(cwd, changeName) : undefined;
       const applyCheckpoint = stage === "apply" ? await this.captureApplyCheckpoint(cwd) : undefined;
       // Counted beside the checkpoint, so "did the run tick anything" is
       // asked of the same moment as "did the run change anything".
@@ -1352,16 +1354,20 @@ export class HarnessChainRunner {
         return;
       }
 
-      if (stage === "apply" && applyCheckpoint && outcome === "completed") {
-        const finalized = await this.readApplyCheckpoint(applyCheckpoint);
-        verifiedDelta = finalized.delta;
+      if (stage === "apply" && outcome === "completed") {
+        const finalized = applyCheckpoint ? await this.readApplyCheckpoint(applyCheckpoint) : undefined;
+        verifiedDelta = finalized?.delta;
+        const scopeReport = applyScopeMessage(changeName, declaredApplyScope, applyCheckpoint);
+        if (scopeReport !== undefined) {
+          yield { kind: "progress", runId, timestamp: nowIso(), message: scopeReport };
+        }
         const tickedNothing = await describeApplyThatTickedNothing(tasksBeforeApply, context.changeDir, verifiedDelta);
         if (tickedNothing !== undefined) {
           yield { kind: "progress", runId, timestamp: nowIso(), message: tickedNothing.text, code: tickedNothing.code };
         }
         // Nothing changed and nothing ticked, with work of its own open: the
         // chain ends here, before verify and archive run for nothing.
-        if (finalized.read && finalized.delta === undefined) {
+        if (finalized?.read && finalized.delta === undefined) {
           const didNothing = await describeApplyThatDidNothing(tasksBeforeApply, context.changeDir, cwd, changeName);
           if (didNothing !== undefined) {
             yield failedEvent(runId, didNothing);

@@ -19,3 +19,17 @@ An exact path allows one file. A trailing slash allows descendants of that direc
 Use repository-relative forward-slash paths. Absolute paths, drive prefixes, backslashes, control characters, empty or dot/dot-dot segments, glob syntax and duplicate entries are refused. The file is limited to 64 KiB, 256 entries and 500 characters per entry. A missing or invalid file means scope is unknown, not that there were no unexpected edits. Up to 30 outside paths are displayed with the complete count.
 
 When the declaration is new or changed since the comparison base, review that diff too. Expanding the declaration does not establish approval. This advisory check observes committed paths; it neither enforces agent permissions nor proves that the implementation meets its requirements. Dirty working-tree changes are excluded. **Changes since last review** uses the locally marked review commit as its comparison base and keeps the same limits.
+
+## Check scope after Pipeline Apply
+
+Commit the declaration before starting Apply. The run timeline reports paths
+changed outside that scope after Apply and before the next stage. Open the run
+output in the standalone app or VS Code to read the report. The report uses
+the starting commit even if Apply edits the declaration.
+
+The comparison covers regular-file contents captured before and after Apply.
+It includes new unignored files and deletions, and excludes untouched edits
+that were already in the worktree. It reports skipped files and unavailable
+checkpoints. Ignored and excluded paths, symlinks, and mode-only changes are
+outside coverage. Review the listed paths alongside the worktree diff before
+committing. The report does not change files or block the chain.
