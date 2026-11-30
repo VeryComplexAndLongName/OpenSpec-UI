@@ -37,6 +37,19 @@ An absent classname is the empty string. The mapping is read from the reviewed
 commit; an uncommitted mapping does not change the review. Existing
 `scenario-checks.json` job associations remain separate and continue to work.
 
+## Repair a mapping after a rename
+
+If a requirement or scenario heading has changed, open PR Review on the commit
+that contains the change. Review the unresolved mappings in the JUnit section,
+then choose **Repair JUnit Mapping**. Select the old mapping and the current
+scenario. Check the proposed diff and select **Save Test Mapping**.
+
+The repair moves the previous testcase names and preserves other mappings.
+If the current scenario already links one of those tests, Workbench keeps one
+association. You can repair a mapping before importing a new report. Commit
+`scenario-tests.json` to make the repaired association visible in PR Review.
+Test results still show the revision from the imported report.
+
 ## Import the results
 
 ### From Gitea or GitLab CI

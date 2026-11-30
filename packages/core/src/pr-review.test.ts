@@ -144,6 +144,43 @@ describe("PR review", () => {
     expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ scenarios: [{ ...selection.scenario, tests: [selection.test] }] });
   });
 
+  it("repairs an unresolved JUnit mapping after preview without importing new evidence", async () => {
+    const { root, changeDir } = await fixture();
+    const file = path.join(changeDir, "scenario-tests.json");
+    const scenario = { capability: "checkout", requirement: "Shipping", scenario: "Updated address" };
+    const fromScenario = { ...scenario, scenario: "Old address" };
+    const other = { ...scenario, scenario: "Removed scenario", tests: [{ classname: "", name: "other" }] };
+    const existing = { classname: "Shipping", name: "updates" };
+    const moved = { classname: "Shipping", name: "saves" };
+    const before = JSON.stringify({ scenarios: [
+      { ...fromScenario, tests: [existing, moved] }, { ...scenario, tests: [existing] }, other,
+    ] });
+    await writeFile(file, before);
+    await git(root, "add", ".");
+    await git(root, "commit", "-m", "Rename a scenario while keeping its older mapping");
+    const head = await git(root, "rev-parse", "HEAD");
+    const review = await readJUnitReview(root, "demo", head, [scenario]);
+    expect(review.choices).toBeUndefined();
+    expect(review.repair?.unresolved.map((entry) => entry.scenario)).toEqual([fromScenario.scenario, other.scenario]);
+    const selection = { head, fromScenario, scenario };
+    const preview = await editJUnitMapping(root, "demo", head, { mode: "preview", selection }, undefined, review.repair);
+    if (!("preview" in preview)) throw new Error("Expected a repair preview");
+    expect(preview.preview.diff).toContain(fromScenario.scenario);
+    expect(await readFile(file, "utf8")).toBe(before);
+    const save = { mode: "save", selection, revision: preview.preview.revision };
+    await writeFile(file, before + "\n");
+    await expect(editJUnitMapping(root, "demo", head, save, undefined, review.repair)).rejects.toThrow("mapping changed");
+    await expect(editJUnitMapping(root, "demo", head, {
+      mode: "preview", selection: { ...selection, scenario: { ...scenario, scenario: "Absent scenario" } },
+    }, undefined, review.repair)).rejects.toThrow("scenario from the reviewed commit");
+    await writeFile(file, before);
+    expect(await editJUnitMapping(root, "demo", head, save, undefined, review.repair)).toEqual({ saved: true });
+    expect(JSON.parse(await readFile(file, "utf8"))).toEqual({ scenarios: [
+      { ...scenario, tests: [existing, moved] }, other,
+    ] });
+    expect(await git(root, "rev-parse", "HEAD")).toBe(head);
+  });
+
   it("imports JUnit for committed scenario mappings, retains it across reviews and rejects stale or invalid replacements", async () => {
     const { root, changeDir, main } = await fixture();
     const delta = path.join(changeDir, "specs", "checkout");

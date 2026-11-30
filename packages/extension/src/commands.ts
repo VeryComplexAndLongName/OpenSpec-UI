@@ -2996,6 +2996,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
         const refresh = "Refresh PR checks";
         const link = "Link scenario to check";
         const linkTest = "Link scenario to JUnit test";
+        const repairTest = "Repair JUnit Mapping";
         const importReport = "Import JUnit XML";
         const importCi = "Import CI JUnit Report";
         const editFindings = "Edit Review Findings";
@@ -3035,6 +3036,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           if (review.lastReviewed !== undefined) actions.push(sinceLastReview ? full : since);
           if (review.mappingChoices !== undefined && review.head !== undefined) actions.push(link);
           if (review.junitMappingChoices !== undefined && review.head !== undefined) actions.push(linkTest);
+          if (review.junitRepairChoices !== undefined && review.head !== undefined) actions.push(repairTest);
           const action = await vscode.window.showInformationMessage(review.title, ...actions);
           if (action === prepareRepair) { prepareCiRepairTask = true; continue; }
           if (action === copyRepair && review.ciRepairTask !== undefined) {
@@ -3109,18 +3111,30 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
             sinceLastReview = action === since;
             continue;
           }
-          if (action === linkTest && review.head !== undefined && review.junitMappingChoices !== undefined) {
-            const choices = review.junitMappingChoices;
+          if ((action === linkTest || action === repairTest) && review.head !== undefined) {
+            const choices = action === repairTest ? review.junitRepairChoices : review.junitMappingChoices;
+            if (choices === undefined) continue;
             const scenario = await vscode.window.showQuickPick(choices.scenarios.map((entry) => ({
               label: entry.scenario, description: `${entry.capability} / ${entry.requirement}`, entry,
             })), { placeHolder: "Choose an OpenSpec scenario" });
             if (scenario === undefined) continue;
-            const test = await vscode.window.showQuickPick(choices.tests.map(({ name, classname, state }) => ({
-              label: name, description: classname, detail: state, entry: { classname, name },
-            })), { matchOnDescription: true, placeHolder:
-              `${choices.testedCommit === review.head ? "Choose a JUnit testcase" : "Choose from historical JUnit results"} (${choices.ciSource?.forge ?? "user-declared"} commit ${choices.testedCommit})` });
-            if (test === undefined) continue;
-            const selection = { head: review.head, reportId: choices.reportId, scenario: scenario.entry, test: test.entry };
+            const destination = { head: review.head, scenario: scenario.entry };
+            let selection: NonNullable<typeof review.junitMappingPreview>["selection"];
+            if ("unresolved" in choices) {
+              const old = await vscode.window.showQuickPick(choices.unresolved.map(({ capability, requirement, scenario, testCount }) => ({
+                label: scenario, description: `${capability} / ${requirement}`, detail: `${testCount} linked test(s)`,
+                entry: { capability, requirement, scenario },
+              })), { placeHolder: "Choose the unresolved mapping to move to the selected scenario" });
+              if (old === undefined) continue;
+              selection = { ...destination, fromScenario: old.entry };
+            } else {
+              const test = await vscode.window.showQuickPick(choices.tests.map(({ name, classname, state }) => ({
+                label: name, description: classname, detail: state, entry: { classname, name },
+              })), { matchOnDescription: true, placeHolder:
+                `${choices.testedCommit === review.head ? "Choose a JUnit testcase" : "Choose from historical JUnit results"} (${choices.ciSource?.forge ?? "user-declared"} commit ${choices.testedCommit})` });
+              if (test === undefined) continue;
+              selection = { ...destination, reportId: choices.reportId, test: test.entry };
+            }
             const planned = await readPrReview(root, item.changeName, { sinceLastReview, junitMapping: { mode: "preview", selection } });
             if (planned.junitMappingPreview === undefined) continue;
             const document = await vscode.workspace.openTextDocument({ language: "diff", content: planned.junitMappingPreview.diff });
