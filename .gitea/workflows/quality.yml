@@ -293,6 +293,9 @@ jobs:
     name: Dependency review
     if: github.event_name == 'pull_request'
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=1 --memory=1g --memory-swap=1g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -318,6 +321,9 @@ jobs:
     name: Require authored changeset
     if: github.event_name == 'pull_request'
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=1 --memory=1g --memory-swap=1g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -345,6 +351,9 @@ jobs:
       - changeset
     if: ${{ always() }}
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=1 --memory=1g --memory-swap=1g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
