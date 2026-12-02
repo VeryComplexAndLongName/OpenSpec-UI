@@ -34,6 +34,19 @@ test('actual workflow includes every gate and refuses credentials or removed gat
   assert.throws(() => checkWorkflow(source.replace('openspec-ci', 'ubuntu-latest')));
   assert.throws(() => checkWorkflow(source.replace('name: Dependency audit', "name: Dependency audit\n    if: github.event_name == 'pull_request'")), /audit/u);
 });
+test('only the two pilot checks can move to the short runner', () => {
+  const YAML = createRequire(import.meta.url)('yaml');
+  const source = readFileSync('.gitea/workflows/quality.yml', 'utf8');
+  for (const [id, incompatibleRunner] of [
+    ['dependency-audit', 'openspec-ci'],
+    ['changeset', 'openspec-ci'],
+    ['quality', 'ci-short'],
+  ]) {
+    const changed = YAML.parse(source);
+    changed.jobs[id]['runs-on'] = incompatibleRunner;
+    assert.throws(() => checkWorkflow(YAML.stringify(changed)), new RegExp(`Internal quality job ${id} must use`, 'u'));
+  }
+});
 test('runner refuses privileged execution, Docker socket mounts and unbounded jobs', () => {
   const source = readFileSync('.gitea/runner/config.yaml', 'utf8');
   checkRunner(source);

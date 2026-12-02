@@ -22,7 +22,9 @@ export function checkWorkflow(source) {
   const required = ['quality', 'dependency-audit', 'dependency-review', 'changeset',
     'openspec-validate', 'extension-integration', 'browser-e2e', 'version-pr'];
   for (const id of required) {
-    if (!jobs[id] || jobs[id]['runs-on'] !== 'openspec-ci') throw new Error(`Missing internal quality job ${id}`);
+    const runner = id === 'dependency-audit' || id === 'changeset' ? 'ci-short' : 'openspec-ci';
+    if (!jobs[id]) throw new Error(`Missing internal quality job ${id}`);
+    if (jobs[id]['runs-on'] !== runner) throw new Error(`Internal quality job ${id} must use ${runner}`);
     if (!jobs['ci-ready']?.needs?.includes(id)) throw new Error(`Aggregate gate omits ${id}`);
   }
   if (jobs['dependency-audit'].if) throw new Error('Independent audit must also run on main');
