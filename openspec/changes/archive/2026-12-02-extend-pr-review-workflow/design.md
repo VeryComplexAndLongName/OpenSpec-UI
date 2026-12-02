@@ -24,3 +24,7 @@ evidence and the current checkout for proposals.
 
 Run the new Core tests and the affected review, forge and host contract tests.
 Run scoped typechecks and lint. Gitea runs complete verification.
+
+## Verification
+
+Gitea Quality run 10242 passed on implementation head 0ad36647bafde9a9662003d93c755c37729c4e94. Reviewed the exact implementation. Merge readiness qualifies CI and merge signals by published revision and counts Gitea approvals only as a conservative blocker. Baseline JUnit uses a separate bounded snapshot and preserves the imported result and worktree write guard. The example uses disposable sample data, and history reads exact capability and heading matches with bounded repository sources. Scoped Core, native, standalone, authenticated HTTP, Chromium, typechecking, lint, proposal and changeset checks passed. First Gitea run exposed a menu context outside the existing parser and two unregistered notifications. The revised manifest and generated message register pass their scoped checks, authenticated history REST and affected host typechecks.
