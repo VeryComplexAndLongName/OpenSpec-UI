@@ -19,6 +19,9 @@ jobs:
       playwright-version: ${{ steps.playwright.outputs.version }}
     if: github.head_ref != 'changeset-release/main'
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=2 --memory=4g --memory-swap=4g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -80,6 +83,9 @@ jobs:
   dependency-audit:
     name: Dependency audit
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=1 --memory=2g --memory-swap=2g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -122,6 +128,9 @@ jobs:
     needs: quality
     if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
     runs-on: openspec-ci
+    container:
+      image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
+      options: --cpus=1 --memory=3g --memory-swap=3g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -204,7 +213,7 @@ jobs:
           if-no-files-found: error
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
-      options: --ipc=host
+      options: --ipc=host --cpus=2 --memory=5g --memory-swap=5g
   version-pr:
     name: Version pull request installs, builds and packages
     if: github.event_name == 'pull_request' && github.head_ref == 'changeset-release/main'
@@ -250,7 +259,7 @@ jobs:
     runs-on: openspec-ci
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
-      options: --ipc=host
+      options: --ipc=host --cpus=2 --memory=4g --memory-swap=4g
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
