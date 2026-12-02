@@ -273,6 +273,6 @@ export * from "./change-comparison.js";
 export * from "./action-vocabulary.js";
 export * from "./change-actions.js";
 export * from "./change-disposition-facts.js";
-export { PR_REVIEW_EXAMPLE } from "./pr-review-example.js";
+export { PR_REVIEW_EXAMPLE, PR_REVIEW_EXERCISE_SCENARIO, PR_REVIEW_EXERCISE_TESTS, practiceJUnitMapping } from "./pr-review-example.js";
 export * from "./change-ancestry.js";
 export * from "./message-register.js";

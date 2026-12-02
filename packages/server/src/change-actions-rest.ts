@@ -167,6 +167,7 @@ async function perform(request: ChangeActionRequest, at: ChangeActionRoot, seams
         sinceLastReview: request.input?.prReview?.sinceLastReview === true,
         scenarioMapping: request.input?.prReview?.scenarioMapping,
         junitImport: request.input?.prReview?.junitImport,
+        junitBaselineImport: request.input?.prReview?.junitBaselineImport,
         junitMapping: request.input?.prReview?.junitMapping,
         ciJUnitImport: request.input?.prReview?.ciJUnitImport,
         reviewFinding: request.input?.prReview?.reviewFinding,
@@ -335,7 +336,8 @@ export async function handleChangeActionRequest(req: IncomingMessage, res: Serve
       || parsed.input?.prReview?.ciJUnitImport !== undefined
       || parsed.input?.prReview?.shareFindings?.mode === "publish"
       || parsed.input?.prReview?.reviewFinding !== undefined
-      || parsed.input?.prReview?.junitImport !== undefined);
+      || parsed.input?.prReview?.junitImport !== undefined
+      || parsed.input?.prReview?.junitBaselineImport !== undefined);
     if ((changeAction(parsed.action)?.writes === true || reviewWrite) && at.refusal !== undefined) {
       sendJson(res, 409, { error: at.refusal });
       return;

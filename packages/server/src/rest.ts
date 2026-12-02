@@ -33,6 +33,7 @@ import {
   getChangeTimeline,
   getChangeTimelines,
   readChangeDiff,
+  readRequirementHistory,
   readChangeSpans,
   InvalidChangeNameError,
   InvalidHarnessConfigError,
@@ -183,6 +184,28 @@ export async function handleOpenSpecLocationsRequest(req: IncomingMessage, res: 
     sendJson(res, 200, store === undefined ? await readOpenSpecLocations({ cwd }) : await readOpenSpecStore(store, { cwd }));
   } catch (error) {
     sendJson(res, 422, { error: error instanceof Error ? error.message : "The OpenSpec store could not be read." });
+  }
+}
+
+export async function handleRequirementHistoryRequest(req: IncomingMessage, res: ServerResponse, policy: RestRequestPolicy): Promise<void> {
+  let input: unknown;
+  try {
+    input = await readJsonBody(req, policy.maxPayloadBytes);
+  } catch (error) {
+    sendBodyError(res, error);
+    return;
+  }
+  const { cwd, capability, requirement } = (input ?? {}) as { cwd?: unknown; capability?: unknown; requirement?: unknown };
+  if (typeof cwd !== "string" || !cwd.trim() || typeof capability !== "string"
+    || (requirement !== undefined && (typeof requirement !== "string" || requirement.length > 800))) {
+    sendJson(res, 400, { error: "Provide a workspace, a capability and an optional requirement." });
+    return;
+  }
+  if (!authorizeCwd(res, policy, cwd)) return;
+  try {
+    sendJson(res, 200, await readRequirementHistory(cwd, capability, requirement));
+  } catch {
+    sendJson(res, 422, { error: "Read a canonical specification and choose one of its requirements." });
   }
 }
 

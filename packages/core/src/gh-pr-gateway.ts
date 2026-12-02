@@ -5,6 +5,7 @@ import { say, type MessageCode, type SaidMessage } from "./message-register.js";
 import { assertIssueNumber, readForgeIssue, type ForgeIssue } from "./forge-issue.js";
 import type { CiJUnitReport } from "./ci-junit.js";
 import { createReviewComments, type ReviewComments } from "./review-comments.js";
+import { readMergeSignal, type ForgeMergeSignal } from "./merge-readiness.js";
 
 /** A pull request's state as `gh` reports it. */
 export type BranchPullRequestState = "OPEN" | "CLOSED" | "MERGED";
@@ -385,6 +386,7 @@ export interface Forge {
   githubChecks?(target: GitHubCheckTarget, options?: ReviewCheckOptions): Promise<GitHubChecksReport>;
   /** Commit-specific PR Review evidence on forges with native HTTP APIs. */
   reviewChecks?(target: OpenPullRequestTarget & { headCommit: string }, options?: ReviewCheckOptions): Promise<GitHubChecksReport>;
+  reviewMergeSignal?(target: OpenPullRequestTarget, requiredApprovals?: number): Promise<ForgeMergeSignal>;
   /** Merges the pull request now, by the given method, and deletes its
    * branch. Throws with the forge's reason where it will not. */
   mergeNow(prNumber: number, method?: MergeMethod): Promise<void>;
@@ -470,6 +472,12 @@ export function createGitHubForge(options: GitHubForgeOptions): Forge {
         const { stdout } = await exec(ghBinary, ["api", "--hostname", "github.com", `repos/${githubRepository}/issues/${number}`],
           { cwd: options.cwd, signal: AbortSignal.timeout(15_000) });
         return readForgeIssue(JSON.parse(stdout) as unknown, number, "github");
+      },
+      async reviewMergeSignal(target: OpenPullRequestTarget) {
+        const { stdout } = await exec(ghBinary, ["pr", "view", String(target.number), "--repo", githubRepository, "--json",
+          "state,headRefOid,baseRefName,baseRefOid,isDraft,reviewDecision,mergeStateStatus,mergeable"],
+        { cwd: options.cwd, signal: AbortSignal.timeout(15_000) });
+        return readMergeSignal("gh", target, JSON.parse(stdout) as unknown);
       },
       githubChecks: (target: GitHubCheckTarget, checkOptions?: ReviewCheckOptions) =>
         readGitHubChecks(async (suffix) => {

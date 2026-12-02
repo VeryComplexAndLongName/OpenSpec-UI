@@ -337,6 +337,12 @@
         "icon": "$(note)"
       },
       {
+        "command": "openspec-ui.showRequirementHistory",
+        "title": "Show Requirement History...",
+        "category": "OpenSpec Workbench",
+        "icon": "$(references)"
+      },
+      {
         "command": "openspec-ui.showSpecs",
         "title": "Show Specs",
         "category": "OpenSpec Workbench",
@@ -675,6 +681,11 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "openspec-ui.showRequirementHistory",
+          "when": "view == openspecUiSpecs && viewItem == openspec-ui.spec",
+          "group": "inline"
+        },
         {
           "command": "openspec-ui.showActions",
           "when": "viewItem == openspec-ui.activeChange || viewItem == openspec-ui.activeChange.related || viewItem == openspec-ui.activeChange.elsewhere",

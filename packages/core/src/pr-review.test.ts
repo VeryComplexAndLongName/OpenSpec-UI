@@ -11,6 +11,7 @@ import { openGit } from "./git-client.js";
 import { editReviewFindings, readReviewFindings } from "./review-findings.js";
 import type { AuditEntry } from "./security.js";
 import { gitIsolationArgs } from "./test-support/git-isolation.js";
+import { readRequirementHistory } from "./requirement-history.js";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -57,6 +58,78 @@ function openTarget(base: string, head: string): Promise<PullRequestsByBranch> {
 }
 
 describe("PR review", () => {
+  it("explains revision-qualified merge blockers without changing the forge", async () => {
+    const { root, head, main, release } = await fixture();
+    const forge = async () => ({
+      name: "Gitea",
+      pullRequestsByBranch: () => openTarget(release, head),
+      reviewChecks: async () => ({
+        kind: "checks", head, checks: [{ name: "Browser", state: "pending", link: "https://example.invalid/runs/4" }],
+        expected: [{ name: "Browser", state: "Reported" }, { name: "Package", state: "No result on this commit" }],
+        rulesComplete: true, resultsComplete: true,
+      }),
+      reviewMergeSignal: async () => ({ state: "blocked", note: "A required approval is missing." }),
+    } as unknown as Forge);
+    const summary = (await readPrReview(root, "demo", { forge, githubChecks: true })).summary;
+    expect(summary).toContain("### Merge readiness");
+    expect(summary).toContain("A required approval is missing.");
+    expect(summary).toContain("Required check ` Browser ` is waiting. [Open run]");
+    expect(summary).toContain("Required check ` Package ` has no result for this commit.");
+    const stale = (await readPrReview(root, "demo", { forge, pullRequests: () => openTarget(release, main), githubChecks: true })).summary;
+    expect(stale).toContain("current checkout does not match the published request");
+    expect(stale).not.toContain("A required approval is missing.");
+  });
+
+  it("stores baseline JUnit separately and compares exact revisions and observed outcomes", async () => {
+    const { root, head, main, release } = await fixture();
+    const sources = { pullRequests: () => openTarget(main, head) };
+    const base = '<testsuite><testcase name="regression"/><testcase name="removed"/></testsuite>';
+    const current = '<testsuite><testcase name="regression"><failure/></testcase><testcase name="new"/></testsuite>';
+    await readPrReview(root, "demo", { ...sources, junitImport: { head, testedCommit: head, xml: current } });
+    const report = await readPrReview(root, "demo", { ...sources, junitBaselineImport: { head, testedCommit: main, xml: base } });
+    expect(report.junitBaselineCommit).toBe(main);
+    expect(report.summary).toContain("regression `: passed to failed");
+    expect(report.summary).toContain("removed `: passed to absent");
+    expect(report.summary).toContain("new `: absent to passed");
+    await expect(readPrReview(root, "demo", { ...sources, junitBaselineImport: { head, testedCommit: release, xml: base } }))
+      .rejects.toThrow("current target commit");
+    const moved = await readPrReview(root, "demo", { pullRequests: () => openTarget(release, head) });
+    expect(moved.summary).toContain("The saved baseline tested");
+    expect(moved.summary).not.toContain("passed to failed");
+  });
+
+  it("finds the original PR, active and archived deltas and exact scenario links in requirement history", async () => {
+    const { root, changeDir } = await fixture();
+    const canonical = path.join(root, "openspec", "specs", "checkout");
+    const spec = "### Requirement: Address validation\n#### Scenario: An empty postal code\n";
+    for (const dir of [canonical, path.join(changeDir, "specs", "checkout")]) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "spec.md"), spec);
+    }
+    await writeFile(path.join(changeDir, "scenario-tests.json"), JSON.stringify({ scenarios: [{
+      capability: "checkout", requirement: "Address validation", scenario: "An empty postal code",
+      tests: [{ classname: "ShippingTests", name: "rejects an empty postal code" }],
+    }] }));
+    await git(root, "add", "."); await git(root, "commit", "-m", "Merge pull request 'demo' (#42) from demo into main");
+    const first = await git(root, "rev-parse", "HEAD");
+    await mkdir(path.join(root, "openspec", "changes", "archive"));
+    await git(root, "mv", "openspec/changes/demo", "openspec/changes/archive/2026-12-02-demo");
+    await git(root, "commit", "-m", "Archive demo");
+    const active = path.join(root, "openspec", "changes", "active", "specs");
+    for (const capability of ["checkout", "shipping"]) {
+      const dir = path.join(active, capability);
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "spec.md"), capability === "checkout" ? spec : spec.replace("An empty postal code", "Unrelated"));
+    }
+    const result = await readRequirementHistory(root, "checkout", "Address validation");
+    expect(result.partial).toBe(false);
+    expect(result.source?.file).toBe("openspec/specs/checkout/spec.md");
+    expect(result.changes?.map((row) => row.change)).toEqual(["active", "2026-12-02-demo"]);
+    expect(result.changes?.[1]?.introduction).toMatchObject({ commit: first, request: "#42" });
+    expect(result.changes?.[1]?.tests[0]?.name).toBe("rejects an empty postal code");
+    await expect(readRequirementHistory(root, "../checkout")).rejects.toThrow("canonical capability");
+  });
+
   it("previews sharing findings for the matching published head and writes only on confirmation", async () => {
     const { root, head, main } = await fixture();
     const gitClient = openGit(root);

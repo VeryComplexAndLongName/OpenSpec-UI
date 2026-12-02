@@ -19,6 +19,7 @@ import { ChangeTimelineView } from "./components/ChangeTimelineView.js";
 import { ChangePicker, type ChangePickerOption } from "./components/ChangePicker.js";
 import { ChangesList } from "./components/ChangesList.js";
 import { RecentlyArchivedPanel, SpecsPanel } from "./components/SummaryPanels.js";
+import { RequirementHistoryDialog } from "./components/RequirementHistoryDialog.js";
 import { summaryFigures, type SummaryTile } from "./summary-figures.js";
 import type { IconMeaning } from "./icons.js";
 import { ProcessesView, type ProcessesApi } from "./components/ProcessesView.js";
@@ -395,6 +396,7 @@ function StandaloneApp() {
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [showReviewExample, setShowReviewExample] = useState(false);
+  const [specHistory, setSpecHistory] = useState<string>();
   const [showOpenSpecLocations, setShowOpenSpecLocations] = useState(false);
   // Diff Preview: the chosen change and what git said about it
   // (a-screen-says-what-it-is-doing). `diffReading` counts readings, so a
@@ -2310,7 +2312,11 @@ function StandaloneApp() {
                       />
 
                       <div className="openspec-summary-pair">
-                        <SpecsPanel top={figures.topSpecs} all={overview.specs} />
+                        <SpecsPanel top={figures.topSpecs} all={overview.specs} onHistory={setSpecHistory} />
+                        {specHistory && <ModalLayer testId="requirement-history-layer" onCancel={() => setSpecHistory(undefined)}>
+                          <RequirementHistoryDialog key={specHistory} cwd={overview.root.path} capability={specHistory} request={apiFetch}
+                            onClose={() => setSpecHistory(undefined)} />
+                        </ModalLayer>}
                         <RecentlyArchivedPanel
                           recent={figures.recentlyArchived}
                           all={overview.archivedChangeSummaries.map((change) => toChangeSummary(change, "archived"))}

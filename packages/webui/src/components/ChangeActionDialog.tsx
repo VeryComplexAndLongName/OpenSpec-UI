@@ -11,7 +11,9 @@ import {
   changeAction,
   JUNIT_XML_MAX_BYTES,
   lastDisposition,
-  PR_REVIEW_EXAMPLE,
+  PR_REVIEW_EXERCISE_SCENARIO,
+  PR_REVIEW_EXERCISE_TESTS,
+  practiceJUnitMapping,
   say,
   type ChangeActionAnswer,
   type ChangeActionId,
@@ -21,7 +23,7 @@ import {
   type ChangeDispositionState,
   type JUnitImport,
 } from "@openspec-ui/core/browser";
-import { Clipboard, Download, Link2, Link2Off, ListChecks, Share2, Upload, Wrench } from "lucide-react";
+import { Clipboard, Download, GitCompare, Link2, Link2Off, ListChecks, Share2, Upload, Wrench } from "lucide-react";
 import { renderMarkdown } from "../markdown.js";
 import { ChangeHarnessSettingsView } from "./ChangeHarnessSettingsView.js";
 import type { HarnessSettingsApi } from "./harness-settings-parts.js";
@@ -164,9 +166,28 @@ async function copyPrSummary(summary: string, repair = false): Promise<string> {
 
 export function PrReviewExampleDialog({ onClose }: { onClose: () => void }): JSX.Element {
   const [copyStatus, setCopyStatus] = useState("");
+  const [test, setTest] = useState("");
+  const [linked, setLinked] = useState("");
   return (
     <section className="openspec-shell-panel openspec-change-action" role="dialog" aria-modal="true" aria-label="PR Review example" tabIndex={-1}>
-      <PrReview review={PR_REVIEW_EXAMPLE}
+      <form className="openspec-change-action-form" aria-label="Practice JUnit Mapping" onSubmit={(event) => {
+        event.preventDefault();
+        setLinked(test);
+        setCopyStatus("");
+      }}>
+        <p>Choose the sample JUnit testcase for the scenario "{PR_REVIEW_EXERCISE_SCENARIO}".</p>
+        <label>Sample testcase
+          <select value={test} onChange={(event) => setTest(event.target.value)} required>
+            <option value="">Select a testcase</option>
+            {PR_REVIEW_EXERCISE_TESTS.map((entry) =>
+              <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </select>
+        </label>
+        <button className="button" type="submit" disabled={!test}>
+          <Link2 size={16} aria-hidden="true" /> Save Sample Mapping
+        </button>
+      </form>
+      <PrReview review={practiceJUnitMapping(linked)}
         onCopy={async (summary) => setCopyStatus(await copyPrSummary(summary))} copyStatus={copyStatus} />
       <button className="button" type="button" onClick={onClose}>Close</button>
     </section>
@@ -184,7 +205,7 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
   const preview = review.mappingPreview;
   const junitPreview = review.junitMappingPreview;
   const repair = review.ciRepairTask;
-  const [importing, setImporting] = useState(false);
+  const [importing, setImporting] = useState<"current" | "baseline">();
   const [importingFromCi, setImportingFromCi] = useState(false);
   const [executionId, setExecutionId] = useState("");
   const [junitPicker, setJUnitPicker] = useState<"link" | "repair">();
@@ -200,11 +221,20 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
       {repair !== undefined && <button className="button" type="button" title="Copy CI Repair Task" aria-label="Copy CI Repair Task"
         onClick={() => void onCopy(repair, true)}><Clipboard size={16} aria-hidden="true" /></button>}
       {onReviewAction !== undefined && head !== undefined && <button className="button" type="button"
-        title="Import JUnit XML" aria-label="Import JUnit XML" aria-expanded={importing} onClick={() => setImporting(!importing)}>
+        title="Import JUnit XML" aria-label="Import JUnit XML" aria-expanded={importing === "current"}
+        onClick={() => setImporting(importing === "current" ? undefined : "current")}>
         <Upload size={16} aria-hidden="true" />
       </button>}
-      {importing && onReviewAction !== undefined && head !== undefined &&
+      {onReviewAction && head && review.junitBaselineCommit && <button className="button" type="button"
+        title="Import JUnit Baseline" aria-label="Import JUnit Baseline" aria-expanded={importing === "baseline"}
+        onClick={() => setImporting(importing === "baseline" ? undefined : "baseline")}>
+        <GitCompare size={16} aria-hidden="true" />
+      </button>}
+      {importing === "current" && onReviewAction && head &&
         <JUnitImportForm head={head} onImport={(junitImport) => onReviewAction({ junitImport })} />}
+      {importing === "baseline" && onReviewAction && head && review.junitBaselineCommit &&
+        <JUnitImportForm key={review.junitBaselineCommit} head={head} baseline={review.junitBaselineCommit}
+          onImport={(junitBaselineImport) => onReviewAction({ junitBaselineImport })} />}
       {onReviewAction && head && review.ciJUnitForge &&
         <button className="button" type="button" title="Import CI JUnit Report" aria-label="Import CI JUnit Report"
           aria-expanded={importingFromCi} onClick={() => setImportingFromCi(!importingFromCi)}>
@@ -435,14 +465,20 @@ function JUnitTestPicker({ head, choices, onReviewAction }: {
   </form>;
 }
 
-function JUnitImportForm({ head, onImport }: { head: string; onImport: (value: JUnitImport) => void }): JSX.Element {
+function JUnitImportForm({ head, baseline, onImport }: {
+  head: string;
+  baseline?: string;
+  onImport: (value: JUnitImport) => void;
+}): JSX.Element {
   const [file, setFile] = useState<File>();
   const [testedCommit, setTestedCommit] = useState("");
   const [error, setError] = useState("");
   const [reading, setReading] = useState(false);
-  return <form aria-label="Import JUnit report" onSubmit={(event) => {
+  const commit = testedCommit.trim();
+  const valid = baseline ? commit === baseline : /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(commit);
+  return <form aria-label={baseline ? "Import JUnit Baseline" : "Import JUnit report"} onSubmit={(event) => {
     event.preventDefault();
-    if (!file || reading) return;
+    if (!file || reading || !valid) return;
     if (file.size > JUNIT_XML_MAX_BYTES) { setError(say("OSW-CHG-014").text); return; }
     setReading(true);
     setError("");
@@ -453,9 +489,10 @@ function JUnitImportForm({ head, onImport }: { head: string; onImport: (value: J
       onChange={(event) => setFile(event.currentTarget.files?.[0])} /></label>
     <label>Tested commit (user-declared)<input value={testedCommit} required pattern="[a-f0-9]{40}([a-f0-9]{24})?"
       onChange={(event) => setTestedCommit(event.currentTarget.value)} /></label>
+    {baseline && <p>Current target commit <code>{baseline}</code></p>}
     <p>The report does not prove which commit was tested. Enter its full git commit ID; raw XML and test output are not retained.</p>
-    <button className="button" type="submit" disabled={!file || reading || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(testedCommit.trim())}>
-      <Upload size={16} aria-hidden="true" /> Import Report
+    <button className="button" type="submit" disabled={!file || reading || !valid}>
+      <Upload size={16} aria-hidden="true" /> {baseline ? "Import JUnit Baseline" : "Import Report"}
     </button>
     {error && <p role="alert">{error}</p>}
   </form>;

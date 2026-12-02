@@ -197,7 +197,7 @@ export const JUNIT_XML_MAX_BYTES = 128 * 1024;
 export interface JUnitImport { head: string; testedCommit: string; xml: string }
 
 export interface ChangeActionInput {
-  prReview?: { refreshGitHubChecks?: true; sinceLastReview?: true; markReviewedCommit?: string; scenarioMapping?: ScenarioMappingRequest; junitImport?: JUnitImport; junitMapping?: JUnitMappingRequest; ciJUnitImport?: CiJUnitRequest; reviewFinding?: ReviewFindingRequest; shareFindings?: ShareFindingsRequest; prepareCiRepairTask?: true };
+  prReview?: { refreshGitHubChecks?: true; sinceLastReview?: true; markReviewedCommit?: string; scenarioMapping?: ScenarioMappingRequest; junitImport?: JUnitImport; junitBaselineImport?: JUnitImport; junitMapping?: JUnitMappingRequest; ciJUnitImport?: CiJUnitRequest; reviewFinding?: ReviewFindingRequest; shareFindings?: ShareFindingsRequest; prepareCiRepairTask?: true };
   relation?: { key: string; id: string };
   disposition?: ChangeDispositionRequest;
   message?: { kind: "note" | "ask"; words: string };

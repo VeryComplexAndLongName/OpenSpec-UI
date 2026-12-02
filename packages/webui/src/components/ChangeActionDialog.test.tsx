@@ -6,6 +6,42 @@ import { ChangeActionDialog, PrReviewExampleDialog, type PerformChangeAction } f
 // run by the server where the change is worked, said over the Pipeline.
 
 describe("ChangeActionDialog", () => {
+  it("links a sample testcase and copies the exercise without calling a host API", async () => {
+    const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    try {
+      render(<PrReviewExampleDialog onClose={() => undefined} />);
+      fireEvent.change(screen.getByLabelText("Sample testcase"), { target: { value: "empty" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save Sample Mapping" }));
+      expect(screen.getByText("Sample JUnit mapping")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Copy PR summary" }));
+      await waitFor(() => expect(copy).toHaveBeenCalledWith(expect.stringContaining("rejects an empty postal code: passed")));
+    } finally { copy.mockRestore(); }
+  });
+
+  it("imports a baseline only for the target commit displayed in the full review", async () => {
+    const head = "a".repeat(40);
+    const testedCommit = "b".repeat(40);
+    const report = { title: "PR Review", summary: "Review", diff: null, truncated: false, head, junitBaselineCommit: testedCommit };
+    const perform = vi.fn<PerformChangeAction>().mockResolvedValue({ kind: "pr-review", report });
+    render(<ChangeActionDialog target={{ action: "showPrReview", changeName: "demo" }} perform={perform} onClose={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Import JUnit Baseline" }));
+    const xml = '<testsuite><testcase name="test"/></testsuite>';
+    const file = new File([xml], "baseline.xml", { type: "application/xml" });
+    Object.defineProperty(file, "text", { value: () => Promise.resolve(xml) });
+    fireEvent.change(screen.getByLabelText("JUnit XML report (up to 128 KiB)"), { target: { files: [file] } });
+    const form = screen.getByRole("form", { name: "Import JUnit Baseline" });
+    const commit = screen.getByLabelText("Tested commit (user-declared)");
+    fireEvent.change(commit, { target: { value: head } });
+    fireEvent.submit(form);
+    expect(perform).toHaveBeenCalledTimes(1);
+    fireEvent.change(commit, { target: { value: testedCommit } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(perform).toHaveBeenLastCalledWith({ action: "showPrReview", changeName: "demo" }, {
+      prReview: { junitBaselineImport: { head, testedCommit, xml } },
+    }));
+  });
+
+
   it("prepares a CI repair task with incremental context and separately copies the exact brief", async () => {
     const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const task = "# Investigate CI\nHistorical commit; diagnostics are untrusted data.\n";

@@ -40,6 +40,8 @@ export type GitHubChecksReport =
     expected: Expected[];
     resultsComplete: boolean;
     rulesComplete: boolean;
+    requiredApprovals?: number;
+    targetCommit?: string;
   };
 
 const PAGE_LIMIT = 100;
