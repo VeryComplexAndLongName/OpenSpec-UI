@@ -92,10 +92,6 @@ jobs:
           timeout 1200 bash -eo pipefail <<'OPENSPEC_STEP'
           npm install --global npm@${NPM_VERSION}
           OPENSPEC_STEP
-      - run: |
-          timeout 1200 bash -eo pipefail <<'OPENSPEC_STEP'
-          npm ci
-          OPENSPEC_STEP
       - name: Audit production dependencies
         run: |
           timeout 1200 bash -eo pipefail <<'OPENSPEC_STEP'
@@ -111,7 +107,7 @@ jobs:
           # stop; the command has to give up first so its result can be
           # interpreted at all.
           set +e
-          timeout 180 npm audit --omit=dev --audit-level=high --json > audit.json
+          timeout 180 npm audit --package-lock-only --omit=dev --audit-level=high --json > audit.json
           status=$?
           set -e
           if [ "$status" -eq 124 ]; then
