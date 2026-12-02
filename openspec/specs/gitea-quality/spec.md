@@ -36,3 +36,13 @@ OpenSpec quality jobs SHALL join the host's bounded user.slice while retaining t
 #### Scenario: Quality job starts on the shared host
 - **WHEN** a quality job starts after the updated runner config is deployed
 - **THEN** its processes belong to user.slice under the host CPU and memory ceilings
+
+### Requirement: Lightweight CI metadata jobs
+
+The Gitea quality workflow SHALL cap dependency review, authored changeset verification and final status checks at one CPU and one GiB of RAM with swap disabled. It SHALL preserve their conditions, dependencies and status names.
+
+#### Scenario: Metadata verification runs
+
+- **WHEN** one of the metadata jobs starts
+- **THEN** its actual container limits permit the lightweight host admission profile
+- **AND** it reports its existing CI result
