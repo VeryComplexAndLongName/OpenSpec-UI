@@ -54,3 +54,10 @@ The Gitea workflow SHALL cap dependency audit at one CPU and two GiB, OpenSpec v
 - **WHEN** Gitea starts one of the bounded jobs
 - **THEN** Docker enforces the job's declared CPU and memory limits
 - **AND** the existing check still contributes its result to the required gate
+
+### Requirement: Production audit uses the committed package lock
+The standalone dependency audit job SHALL submit production dependency versions from the committed npm package lock. The job SHALL retain the existing advisory timeout, report handling and quality gate.
+
+#### Scenario: An audit runs in a clean checkout
+- **WHEN** the dependency audit runs without node_modules
+- **THEN** it reads the package lock and evaluates production advisories
