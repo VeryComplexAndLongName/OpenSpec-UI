@@ -24,6 +24,7 @@ import {
   createChangeFromIssue,
   sayChangeNotShared,
   withMessageCode,
+  say,
   customizeTemplate,
   deleteProjectTemplate,
   detectAvailableAgents,
@@ -205,7 +206,7 @@ export async function handleRequirementHistoryRequest(req: IncomingMessage, res:
   try {
     sendJson(res, 200, await readRequirementHistory(cwd, capability, requirement));
   } catch {
-    sendJson(res, 422, { error: "Read a canonical specification and choose one of its requirements." });
+    sendJson(res, 422, { error: say("OSW-CHG-038").text, code: "OSW-CHG-038" });
   }
 }
 

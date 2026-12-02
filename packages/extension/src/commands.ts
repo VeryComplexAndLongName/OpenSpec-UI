@@ -2989,7 +2989,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
         const doc = await vscode.workspace.openTextDocument({ language: "plaintext", content: lines.join("\n") });
         await vscode.window.showTextDocument(doc, { preview: false });
         const open = "Open Requirement Source";
-        if (await vscode.window.showInformationMessage("Requirement history", open) !== open) return;
+        if (await vscode.window.showInformationMessage(say("OSW-CHG-039").text, open) !== open) return;
         const chosen = await vscode.window.showQuickPick(choices, { placeHolder: "Choose a source file" });
         if (!chosen) return;
         const line = Math.max(0, chosen.source.line - 1);
@@ -2997,7 +2997,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           selection: new vscode.Range(line, 0, line, 0),
         });
       } catch {
-        vscode.window.showWarningMessage("Read a canonical specification and choose one of its requirements.");
+        vscode.window.showWarningMessage(say("OSW-CHG-038").text);
       }
     }),
     vscode.commands.registerCommand("openspec-ui.showSpecs", async () => {

@@ -683,7 +683,7 @@
       "view/item/context": [
         {
           "command": "openspec-ui.showRequirementHistory",
-          "when": "view == openspecUiSpecs && viewItem == openspec-ui.spec",
+          "when": "viewItem == openspec-ui.spec",
           "group": "inline"
         },
         {
