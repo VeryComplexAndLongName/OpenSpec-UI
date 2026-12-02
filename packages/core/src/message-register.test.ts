@@ -453,6 +453,8 @@ const GIVEN = [
   "OSW-CHG-035",
   "OSW-CHG-036",
   "OSW-CHG-037",
+  "OSW-CHG-038",
+  "OSW-CHG-039",
 ];
 
 /** Messages said in place rather than from the register, counted by

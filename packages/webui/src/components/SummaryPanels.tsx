@@ -4,11 +4,16 @@
 // full list, so nothing the summary listed before is gone.
 
 import { useState } from "react";
+import { History } from "lucide-react";
 import type { ChangeSummary } from "../types.js";
 import { formatDay, type RecentlyArchived, type SummarySpec } from "../summary-figures.js";
 import { ArchiveList } from "./ArchiveList.js";
 
-export function SpecsPanel({ top, all }: { top: readonly SummarySpec[]; all: readonly SummarySpec[] }) {
+export function SpecsPanel({ top, all, onHistory }: {
+  top: readonly SummarySpec[];
+  all: readonly SummarySpec[];
+  onHistory?: (capability: string) => void;
+}) {
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? [...all].sort((left, right) => left.id.localeCompare(right.id)) : top;
   return (
@@ -27,7 +32,10 @@ export function SpecsPanel({ top, all }: { top: readonly SummarySpec[]; all: rea
           <tbody>
             {shown.map((spec) => (
               <tr key={spec.id}>
-                <td>{spec.id}</td>
+                <td>{spec.id}{onHistory && <button className="button" type="button" title="Show Requirement History"
+                  aria-label={`Show Requirement History for ${spec.id}`} onClick={() => onHistory(spec.id)}>
+                  <History size={16} aria-hidden="true" />
+                </button>}</td>
                 <td className="openspec-cell-number">{spec.requirementCount}</td>
               </tr>
             ))}

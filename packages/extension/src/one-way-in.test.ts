@@ -96,7 +96,7 @@ describe("a command that asks before it acts says so", () => {
     "openChangeCopy", "findChange", "copyTasks", "insertTemplate",
     "confirmKey", "joinTeam", "generateReport", "sendMessage", "stopRun",
     "addRelation", "removeRelation", "setChangeDisposition", "filterArchive", "filterSpecs", "filterGraph",
-    "setLlmKey", "answerQuestion", "showActions",
+    "setLlmKey", "answerQuestion", "showActions", "showRequirementHistory",
   ].map((name) => `openspec-ui.${name}`);
 
   it("ends the title of every command that asks first with three dots", () => {

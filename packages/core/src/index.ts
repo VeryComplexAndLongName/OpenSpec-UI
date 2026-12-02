@@ -50,7 +50,7 @@ export * from "./mechanical-checks.js";
 export * from "./check-script-resolution.js";
 export * from "./version-info.js";
 export * from "./template-catalog.js";
-export { PR_REVIEW_EXAMPLE } from "./pr-review-example.js";
+export { PR_REVIEW_EXAMPLE, PR_REVIEW_EXERCISE_SCENARIO, PR_REVIEW_EXERCISE_TESTS, practiceJUnitMapping } from "./pr-review-example.js";
 export * from "./repo-bootstrap.js";
 export * from "./agent-workflow-rules.js";
 export * from "./change-in-its-worktree.js";
@@ -185,3 +185,5 @@ export * from "./change-action-root.js";
 export * from "./message-register.js";
 export * from "./forge-issue.js";
 export * from "./issue-change.js";
+
+export { readRequirementHistory, type RequirementHistory } from "./requirement-history.js";

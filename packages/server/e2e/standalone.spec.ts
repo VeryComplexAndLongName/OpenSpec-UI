@@ -84,10 +84,14 @@ test("opens the read-only PR Review example and copies it", async ({ page, conte
   const dialog = page.getByRole("dialog", { name: "PR Review example" });
   await expect(dialog.getByRole("heading", { name: "Proposal" })).toBeVisible();
   await expect(dialog.getByLabel("Committed diff")).toContainText("postalCode.trim()");
+  await dialog.getByLabel("Sample testcase").selectOption("empty");
+  await dialog.getByRole("button", { name: "Save Sample Mapping" }).click();
+  await expect(dialog.getByRole("heading", { name: "Sample JUnit mapping" })).toBeVisible();
   await dialog.getByRole("button", { name: "Copy PR summary" }).click();
   await expect(dialog.getByRole("status")).toHaveText("PR summary copied.");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("This fictional checkout change");
+  expect(copied).toContain("rejects an empty postal code: passed");
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(root).toHaveValue(workspaceRoot);
 });

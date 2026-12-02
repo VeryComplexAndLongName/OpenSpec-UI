@@ -234,6 +234,23 @@ describe("server — REST /api/status", () => {
     expect(address && typeof address === "object" ? address.address : address).toBe("127.0.0.1");
   });
 
+  it("serves canonical requirement history through the authenticated route", async () => {
+    const dir = await createTempWorkspace();
+    const canonical = path.join(dir, "openspec", "specs", "checkout");
+    await mkdir(canonical, { recursive: true });
+    await writeFile(path.join(canonical, "spec.md"), "# Checkout\n### Requirement: Address validation\n#### Scenario: An empty postal code\n");
+    const http = (body: unknown, headers: HeadersInit = JSON_HEADERS) => fetch(`${baseUrl}/api/requirement-history`, {
+      method: "POST", headers, body: JSON.stringify(body),
+    });
+    const input = { cwd: dir, capability: "checkout", requirement: "Address validation" };
+    expect((await http(input, { "content-type": "application/json" })).status).toBe(401);
+    const response = await http(input);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ capability: "checkout", requirements: ["Address validation"],
+      source: { file: "openspec/specs/checkout/spec.md", line: 2, scenarios: ["An empty postal code"] }, changes: [] });
+    expect((await http({ ...input, capability: "../checkout" })).status).toBe(422);
+  });
+
   it("returns 400 for malformed /api/overview request body", async () => {
     const res = await fetch(`${baseUrl}/api/overview`, {
       method: "POST",

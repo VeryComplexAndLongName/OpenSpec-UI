@@ -307,6 +307,22 @@ Why: The forge confirmed the findings comment after the reviewer approved the pr
 
 What to do: Open the request to read the shared findings.
 
+### OSW-CHG-038
+
+> warning: Read a canonical specification and choose one of its requirements.
+
+Why: The workspace's specification or selected requirement could not be read.
+
+What to do: Open the current specification from Specs and choose an existing requirement.
+
+### OSW-CHG-039
+
+> info: Choose a source to inspect this requirement.
+
+Why: Requirement history has been read from the canonical specification and matching deltas.
+
+What to do: Open the canonical requirement or one of its matching change sources.
+
 ## RUN: runs, chains, stages, checkpoints, limits
 
 ### OSW-RUN-001

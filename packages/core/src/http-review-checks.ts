@@ -56,7 +56,13 @@ export async function readGiteaReviewChecks(read: Read, base: string, target: Ta
     ? branch.status_check_contexts.filter((name): name is string => typeof name === "string" && name.trim().length > 0) : [];
   const rulesComplete = branch.name === target.baseBranch && (branch.protected === false || branch.enable_status_check === false
     || Array.isArray(branch.status_check_contexts) && branch.enable_status_check === true && contexts.length === branch.status_check_contexts.length);
+  const approvals = branch.required_approvals;
+  const commit = object(branch.commit).id;
   return { kind: "checks", head: target.headCommit, checks, resultsComplete, rulesComplete,
+    ...(branch.name === target.baseBranch && typeof approvals === "number" && Number.isSafeInteger(approvals) && approvals >= 0
+      ? { requiredApprovals: approvals } : {}),
+    ...(branch.name === target.baseBranch && typeof commit === "string" && /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(commit)
+      ? { targetCommit: commit } : {}),
     expected: expected(contexts, checks, resultsComplete) };
 }
 

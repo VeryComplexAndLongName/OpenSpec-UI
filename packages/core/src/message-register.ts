@@ -214,6 +214,20 @@ export const MESSAGES = {
     todo: "Open the request to read the shared findings.",
   },
 
+  "OSW-CHG-038": {
+    level: "warning",
+    text: "Read a canonical specification and choose one of its requirements.",
+    why: "The workspace's specification or selected requirement could not be read.",
+    todo: "Open the current specification from Specs and choose an existing requirement.",
+  },
+
+  "OSW-CHG-039": {
+    level: "info",
+    text: "Choose a source to inspect this requirement.",
+    why: "Requirement history has been read from the canonical specification and matching deltas.",
+    todo: "Open the canonical requirement or one of its matching change sources.",
+  },
+
   // GIT: git, branches, worktrees, push, pull requests
   // (a-change-is-committed-where-it-is-made).
   "OSW-GIT-001": {

@@ -59,6 +59,7 @@ import {
   handleOpenSpecInitRequest,
   handleOpenSpecLocationsRequest,
   handleOverviewRequest,
+  handleRequirementHistoryRequest,
   handleSprintReportRequest,
   handleStatusJsonRequest,
   handleStatusRequest,
@@ -246,6 +247,10 @@ export function createServer(options: ServerOptions): OpenSpecUiServer {
         res.writeHead(200, { "content-type": "application/json" });
         res.end(JSON.stringify({ workbench: options.versions?.server ?? getServerVersion(), platform: process.platform, openspec: "version" in openspec ? openspec.version : undefined }));
       });
+      return;
+    }
+    if (req.method === "POST" && req.url === "/api/requirement-history") {
+      void handleRequirementHistoryRequest(req, res, requestPolicy);
       return;
     }
     if (req.method === "POST" && req.url === "/api/overview") {

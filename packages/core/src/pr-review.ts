@@ -13,6 +13,7 @@ import { openGit } from "./git-client.js";
 import { createGitWrapper } from "./git.js";
 import { prepareCiRepairTask } from "./ci-repair-task.js";
 import { say } from "./message-register.js";
+import { mergeReadiness, type ForgeMergeSignal } from "./merge-readiness.js";
 import { editJUnitMapping, importJUnit, readJUnitReview, type JUnitMappingChoices, type JUnitMappingPreview, type JUnitRepairChoices } from "./junit-evidence.js";
 import { readRepositoryAuditEntries } from "./repository-audit.js";
 import { editReviewFindings, readReviewFindings, type ReviewFindings } from "./review-findings.js";
@@ -49,6 +50,7 @@ export interface PrReviewReport {
   junitRepairChoices?: JUnitRepairChoices;
   junitMappingPreview?: JUnitMappingPreview;
   ciJUnitForge?: "Gitea" | "GitLab";
+  junitBaselineCommit?: string;
   findings?: ReviewFindings;
   canShareFindings?: boolean;
   findingsCommentPreview?: FindingsCommentPreview;
@@ -200,6 +202,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
   markReviewedCommit?: string;
   scenarioMapping?: unknown;
   junitImport?: unknown;
+  junitBaselineImport?: unknown;
   junitMapping?: unknown;
   ciJUnitImport?: unknown;
   reviewFinding?: unknown;
@@ -214,6 +217,11 @@ export async function readPrReview(root: string, changeName: string, sources: {
   const title = `PR Review for ${changeName}`;
   const git = openGit(root);
   const head = await resolveCommit(git, "HEAD");
+  if (sources.junitBaselineImport !== undefined && (sources.sinceLastReview || sources.junitImport !== undefined
+    || sources.ciJUnitImport !== undefined || sources.junitMapping !== undefined || sources.scenarioMapping !== undefined
+    || sources.reviewFinding !== undefined || sources.shareFindings !== undefined || sources.markReviewedCommit !== undefined)) {
+    throw new Error("Import the baseline from the full PR comparison in a separate action.");
+  }
   const shareRequest = sources.shareFindings === undefined ? undefined : shareFindingsRequest.parse(sources.shareFindings);
   if (shareRequest && (shareRequest.head !== head || sources.reviewFinding !== undefined || sources.ciJUnitImport !== undefined
       || sources.junitImport !== undefined || sources.markReviewedCommit !== undefined
@@ -243,6 +251,8 @@ export async function readPrReview(root: string, changeName: string, sources: {
   const refreshChecks = sources.githubChecks === true || sources.scenarioMapping !== undefined || sources.prepareCiRepairTask === true;
   let checks: string[] = ["- Checks require a unique open PR or merge request from this branch."];
   let forgeReport: GitHubChecksReport | undefined;
+  let readinessTarget: OpenPullRequestTarget | undefined;
+  let forgeDecision: ForgeMergeSignal | undefined;
   let forgeName = "GitHub";
   let ciJUnitForge: PrReviewReport["ciJUnitForge"];
   let ciImported = false;
@@ -277,6 +287,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
     const targets = read?.available ? read.openTargets?.get(branch) ?? [] : [];
     const target = targets.length === 1 && targets[0]?.baseBranch ? targets[0] : undefined;
     if (target !== undefined) {
+      readinessTarget = target;
       if (target.headCommit === head && forge?.reviewComments) {
         findingsTarget = {
           comments: forge.reviewComments, number: target.number,
@@ -313,6 +324,10 @@ export async function readPrReview(root: string, changeName: string, sources: {
             (): GitHubChecksReport => ({ kind: "unavailable", reason: say("OSW-CHG-011", { forge: forgeName }).text }),
           );
           forgeReport = checked;
+          if (target.headCommit === head) {
+            forgeDecision = await forge?.reviewMergeSignal?.(target, checked.kind === "checks" ? checked.requiredApprovals : undefined)
+              .catch(() => undefined);
+          }
           checks = forgeEvidence(forgeName, checked, target, head);
         }
       }
@@ -349,6 +364,11 @@ export async function readPrReview(root: string, changeName: string, sources: {
     if (comparison.files.length > SUMMARY_FILES) heading.push(`  - ${comparison.files.length - SUMMARY_FILES} more.`);
     if (comparison.truncated) heading.push("- The displayed patch is truncated.");
   }
+  const junitBaselineCommit = !sinceLastReview && comparison.kind === "diff" ? comparison.baseCommit : undefined;
+  if (sources.junitBaselineImport !== undefined) {
+    if (junitBaselineCommit === undefined) throw new Error("The target commit is unavailable for baseline import.");
+    await importJUnit(root, changeName, sources.junitBaselineImport, head, undefined, junitBaselineCommit);
+  }
   const scopeLines = await readScopeSummary(git, changeName, head, comparison.kind === "diff" ? comparison.mergeBase : undefined);
   const entries = await readRepositoryAuditEntries({ git: createGitWrapper({ cwd: root }), workspaceRoot: path.resolve(root) });
   const scenarioLines: string[] = [];
@@ -371,7 +391,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
           : entry.checks.map((check) => `  - ${literal(check)}: ${literal(scenarioCheckState(check, head, forgeReport, forgeName))}.`)));
       }
     }
-    const junit = await readJUnitReview(root, changeName, head, linked.scenarios);
+    const junit = await readJUnitReview(root, changeName, head, linked.scenarios, junitBaselineCommit);
     scenarioLines.push(...junit.lines);
     junitMappingChoices = junit.choices;
     junitRepairChoices = junit.repair;
@@ -436,7 +456,10 @@ export async function readPrReview(root: string, changeName: string, sources: {
     else findingsCommentDestination = result.destination;
   }
   const repair = sources.prepareCiRepairTask ? prepareCiRepairTask(changeName, head, forgeName, forgeReport) : undefined;
-  const summary = [...heading, "", ...evidence(entries, changeName, head),
+  const readiness = mergeReadiness({ head, target: readinessTarget, checks: forgeReport, findings,
+    mergeBase: !sinceLastReview && comparison.kind === "diff" ? comparison.mergeBase : undefined,
+    decision: forgeDecision, refreshed: refreshChecks }, literal);
+  const summary = [...heading, ...readiness, "", ...evidence(entries, changeName, head),
     ...(refreshChecks ? ["", `### ${forgeName} checks`, "", ...checks] : []),
     ...scopeLines,
     ...findingLines,
@@ -453,6 +476,7 @@ export async function readPrReview(root: string, changeName: string, sources: {
     ...(junitRepairChoices === undefined ? {} : { junitRepairChoices }),
     ...(junitMappingPreview === undefined ? {} : { junitMappingPreview }),
     ...(ciJUnitForge === undefined ? {} : { ciJUnitForge }),
+    ...(junitBaselineCommit === undefined ? {} : { junitBaselineCommit }),
     ...(findings === undefined ? {} : { findings }),
     ...(canShareFindings ? { canShareFindings } : {}),
     ...(findingsCommentPreview === undefined ? {} : { findingsCommentPreview }),

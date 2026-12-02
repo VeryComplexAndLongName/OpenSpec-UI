@@ -13,6 +13,9 @@ import {
   DEFAULT_HARNESS_CONFIG,
   HARNESS_AGENT_CAPABILITIES,
   PR_REVIEW_EXAMPLE,
+  PR_REVIEW_EXERCISE_SCENARIO,
+  PR_REVIEW_EXERCISE_TESTS,
+  practiceJUnitMapping,
   previewIssueChange,
   createChangeFromIssue,
   type JUnitImport,
@@ -33,6 +36,7 @@ import {
   readPrReview,
   readSpecArchivePreview,
   readSpecOverlapReport,
+  readRequirementHistory,
   prReviewMarkdown,
   readEnvironmentReport,
   readOpenSpecLocations,
@@ -1320,13 +1324,20 @@ function warnArchivedRelation(change: string): void {
 
 export function registerCommands(context: vscode.ExtensionContext, deps: CommandsDeps): void {
   context.subscriptions.push(vscode.commands.registerCommand("openspec-ui.openExample", async () => {
-    const doc = await vscode.workspace.openTextDocument({
-      language: "markdown", content: prReviewMarkdown(PR_REVIEW_EXAMPLE),
-    });
-    await vscode.window.showTextDocument(doc, { preview: false });
     const copy = "Copy PR summary";
-    if (await vscode.window.showInformationMessage(PR_REVIEW_EXAMPLE.title, copy) === copy) {
-      await copyPrReviewSummary(PR_REVIEW_EXAMPLE.summary);
+    const link = "Save Sample Mapping";
+    let review = PR_REVIEW_EXAMPLE;
+    for (;;) {
+      const doc = await vscode.workspace.openTextDocument({ language: "markdown", content: prReviewMarkdown(review) });
+      await vscode.window.showTextDocument(doc, { preview: false });
+      const action = await vscode.window.showInformationMessage(review.title, copy, link);
+      if (action === copy) await copyPrReviewSummary(review.summary);
+      if (action !== link) return;
+      const test = await vscode.window.showQuickPick(PR_REVIEW_EXERCISE_TESTS.map((entry) => ({
+        label: entry.name, description: entry.classname, id: entry.id,
+      })), { placeHolder: PR_REVIEW_EXERCISE_SCENARIO });
+      if (!test) return;
+      review = practiceJUnitMapping(test.id);
     }
   }));
   const timelinePanel = new TimelineWebviewPanel({ extensionUri: context.extensionUri });
@@ -2945,6 +2956,50 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
   );
 
   context.subscriptions.push(
+    vscode.commands.registerCommand("openspec-ui.showRequirementHistory", async (item?: { specId?: string }) => {
+      const root = deps.getWorkspaceRoot();
+      if (!root) { warnNoWorkspace(); return; }
+      try {
+        const capability = item?.specId ?? await vscode.window.showQuickPick(
+          (await listSpecs({ cwd: root })).specs.map((spec) => spec.id), { placeHolder: "Choose a canonical specification" });
+        if (!capability) return;
+        const { requirements } = await readRequirementHistory(root, capability);
+        const requirement = await vscode.window.showQuickPick(requirements, { placeHolder: "Choose a requirement" });
+        if (!requirement) return;
+        const result = await readRequirementHistory(root, capability, requirement);
+        if (!result.source) return;
+        const choices = [
+          { label: "Canonical specification", description: result.source.file, source: result.source },
+          ...(result.changes ?? []).map((entry) => ({
+            label: entry.change, description: entry.archived ? "Archived change" : "Active change", source: entry,
+          })),
+        ];
+        const lines = ["Requirement history", capability, requirement, "", `Canonical source: ${result.source.file}:${result.source.line}`,
+          ...result.source.scenarios.map((scenario) => `  Scenario: ${scenario}`), "",
+          ...(result.changes ?? []).flatMap((entry) => [
+            `${entry.archived ? "Archived" : "Active"} change ${entry.change} at ${entry.file}:${entry.line}`,
+            ...(entry.introduction ? [`  Introducing commit: ${entry.introduction.commit} ${entry.introduction.request ?? ""}`,
+              ...(entry.introduction.link ? [`  ${entry.introduction.link}`] : [])] : []),
+            ...entry.scenarios.map((scenario) => `  Scenario: ${scenario}`),
+            ...entry.tests.map((test) => `  JUnit for ${test.scenario}: ${test.classname} / ${test.name}`), "",
+          ]),
+          ...(!result.changes?.length ? ["No matching deltas in this checkout."] : []),
+          ...(result.partial ? ["Some history was outside the available checkout and reading limits."] : []),
+        ];
+        const doc = await vscode.workspace.openTextDocument({ language: "plaintext", content: lines.join("\n") });
+        await vscode.window.showTextDocument(doc, { preview: false });
+        const open = "Open Requirement Source";
+        if (await vscode.window.showInformationMessage(say("OSW-CHG-039").text, open) !== open) return;
+        const chosen = await vscode.window.showQuickPick(choices, { placeHolder: "Choose a source file" });
+        if (!chosen) return;
+        const line = Math.max(0, chosen.source.line - 1);
+        await vscode.window.showTextDocument(vscode.Uri.file(path.join(root, chosen.source.file)), {
+          selection: new vscode.Range(line, 0, line, 0),
+        });
+      } catch {
+        vscode.window.showWarningMessage(say("OSW-CHG-038").text);
+      }
+    }),
     vscode.commands.registerCommand("openspec-ui.showSpecs", async () => {
       const workspaceRoot = deps.getWorkspaceRoot();
       if (!workspaceRoot) {
@@ -2998,6 +3053,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
         const linkTest = "Link scenario to JUnit test";
         const repairTest = "Repair JUnit Mapping";
         const importReport = "Import JUnit XML";
+        const importBaseline = "Import JUnit Baseline";
         const importCi = "Import CI JUnit Report";
         const editFindings = "Edit Review Findings";
         const shareFindings = "Share Review Findings";
@@ -3010,6 +3066,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
         let sinceLastReview = false;
         let markReviewedCommit: string | undefined;
         let junitImport: JUnitImport | undefined;
+        let junitBaselineImport: JUnitImport | undefined;
         let ciJUnitImport: { head: string; execution: number } | undefined;
         let reviewFinding: NonNullable<ChangeActionInput["prReview"]>["reviewFinding"];
         let prepareCiRepairTask = false;
@@ -3017,11 +3074,13 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           const review = await readPrReview(root, item.changeName, { githubChecks: refreshChecks, sinceLastReview,
             ...(prepareCiRepairTask ? { prepareCiRepairTask: true } : {}),
             ...(junitImport === undefined ? {} : { junitImport }),
+            ...(junitBaselineImport === undefined ? {} : { junitBaselineImport }),
             ...(ciJUnitImport === undefined ? {} : { ciJUnitImport }),
             ...(reviewFinding === undefined ? {} : { reviewFinding }),
             ...(markReviewedCommit === undefined ? {} : { markReviewedCommit }) });
           markReviewedCommit = undefined;
           junitImport = undefined;
+          junitBaselineImport = undefined;
           ciJUnitImport = undefined;
           reviewFinding = undefined;
           const doc = await vscode.workspace.openTextDocument({
@@ -3031,6 +3090,7 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
           const actions = [copy, refresh, prepareRepair];
           if (review.ciRepairTask !== undefined) actions.push(copyRepair);
           if (review.head !== undefined) actions.push(importReport);
+          if (review.head !== undefined && review.junitBaselineCommit !== undefined) actions.push(importBaseline);
           if (review.head !== undefined && review.ciJUnitForge !== undefined) actions.push(importCi);
           if (review.head !== undefined && review.findings !== undefined) actions.push(editFindings);
           if (review.head !== undefined && review.canShareFindings) actions.push(shareFindings);
@@ -3045,19 +3105,24 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
             await copyPrReviewSummary(review.ciRepairTask, true);
             break;
           }
-          if (action === importReport && review.head !== undefined) {
+          if ((action === importReport || action === importBaseline) && review.head !== undefined) {
             if (await refusedAsAnothersChange(item.changeName, item.ownership)) continue;
+            const baseline = action === importBaseline ? review.junitBaselineCommit : undefined;
+            if (action === importBaseline && baseline === undefined) continue;
             const imported = await pickJUnitReport(review.head, {
               choose: async () => (await vscode.window.showOpenDialog({ canSelectMany: false, filters: { "JUnit XML": ["xml"] } }))?.[0],
               size: async (file) => (await vscode.workspace.fs.stat(file)).size,
               read: (file) => Promise.resolve(vscode.workspace.fs.readFile(file)),
               commit: () => Promise.resolve(vscode.window.showInputBox({
-                prompt: "Tested commit (user-declared; JUnit XML does not establish git provenance)",
-                validateInput: (value) => /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(value.trim()) ? undefined : say("OSW-CHG-016").text,
+                prompt: baseline ? `Baseline report's tested commit (expects ${baseline})`
+                  : "Tested commit (user-declared; JUnit XML does not establish git provenance)",
+                validateInput: (value) => (baseline ? value.trim() === baseline : /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u.test(value.trim()))
+                  ? undefined : say("OSW-CHG-016").text,
               })),
             });
             if (imported === undefined || await refusedAsAnothersChange(item.changeName, item.ownership)) continue;
-            junitImport = imported;
+            if (baseline) junitBaselineImport = imported;
+            else junitImport = imported;
             continue;
           }
           if (action === importCi && review.head !== undefined && review.ciJUnitForge !== undefined) {

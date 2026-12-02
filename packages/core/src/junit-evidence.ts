@@ -91,7 +91,7 @@ export function parseJUnit(xml: string): TestCase[] {
   return tests;
 }
 
-async function evidencePath(root: string, change: string, create = false): Promise<string> {
+async function evidencePath(root: string, change: string, create = false, baseline = false): Promise<string> {
   assertValidChangeName(change);
   const common = await realpath((await openGit(root).raw(["rev-parse", "--path-format=absolute", "--git-common-dir"])).trim());
   const directory = path.join(common, "openspec-ui", "junit");
@@ -101,11 +101,11 @@ async function evidencePath(root: string, change: string, create = false): Promi
     return undefined;
   });
   if (resolved !== undefined && path.relative(directory, resolved) !== "") throw refused();
-  return path.join(directory, createHash("sha256").update(change).digest("hex") + ".json");
+  return path.join(directory, createHash("sha256").update(change).digest("hex") + (baseline ? ".baseline.json" : ".json"));
 }
 
 export async function importJUnit(root: string, change: string, input: unknown, displayedHead: string | undefined,
-  ciSource?: CiJUnitSource,
+  ciSource?: CiJUnitSource, baselineCommit?: string,
 ): Promise<void> {
   const parsed = request.safeParse(input);
   if (!parsed.success) throw refused();
@@ -115,9 +115,12 @@ export async function importJUnit(root: string, change: string, input: unknown, 
   if (value.head !== displayedHead || await currentHead() !== value.head) throw new Error(formatMessage(say("OSW-CHG-015")));
   const declared = (await git.raw(["rev-parse", "--verify", "--end-of-options", `${value.testedCommit}^{commit}`]).catch(() => "")).trim();
   if (declared !== value.testedCommit) throw new Error(formatMessage(say("OSW-CHG-016")));
+  if (baselineCommit !== undefined && declared !== baselineCommit) {
+    throw new Error("The baseline report must name the current target commit shown in PR Review.");
+  }
   const data: Snapshot = { testedCommit: declared, importedAt: new Date().toISOString(), tests: parseJUnit(value.xml),
     ...(ciSource === undefined ? {} : { ciSource: ciJUnitSource.parse(ciSource) }) };
-  const file = await evidencePath(root, change, true);
+  const file = await evidencePath(root, change, true, baselineCommit !== undefined);
   const temporary = file + "." + randomUUID();
   try {
     await writeFile(temporary, JSON.stringify(data), { flag: "wx", mode: 0o600 });
@@ -128,8 +131,8 @@ export async function importJUnit(root: string, change: string, input: unknown, 
   }
 }
 
-async function readJUnit(root: string, change: string): Promise<Snapshot | undefined> {
-  const file = await evidencePath(root, change);
+async function readJUnit(root: string, change: string, baseline = false): Promise<Snapshot | undefined> {
+  const file = await evidencePath(root, change, false, baseline);
   const info = await lstat(file).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT") throw error;
     return undefined;
@@ -143,7 +146,7 @@ const scenarioKey = (one: ReviewScenario) => JSON.stringify([one.capability, one
 const testKey = (one: { classname: string; name: string }) => JSON.stringify([one.classname, one.name]);
 const snapshotId = (report: Snapshot) => createHash("sha256").update(JSON.stringify(report)).digest("hex");
 
-function parseAssociations(mapping: string | undefined): Associations {
+export function parseJUnitAssociations(mapping: string | undefined): Associations {
   if (mapping === undefined) return { scenarios: [] };
   if (Buffer.byteLength(mapping, "utf8") > MAPPING_MAX_BYTES) throw refused();
   const data = associations.parse(JSON.parse(mapping));
@@ -170,7 +173,7 @@ export async function editJUnitMapping(root: string, change: string, head: strin
       filename: "scenario-tests.json",
       maxBytes: MAPPING_MAX_BYTES,
       append(previous) {
-        const data = parseAssociations(previous);
+        const data = parseJUnitAssociations(previous);
         const previousKey = scenarioKey(selection.fromScenario);
         const source = data.scenarios.find((entry) => scenarioKey(entry) === previousKey);
         if (!source) throw new Error("The unresolved mapping was removed. Open a fresh review before repairing it.");
@@ -196,7 +199,7 @@ export async function editJUnitMapping(root: string, change: string, head: strin
     maxBytes: MAPPING_MAX_BYTES,
     append(previous) {
       let data: Associations;
-      try { data = parseAssociations(previous); }
+      try { data = parseJUnitAssociations(previous); }
       catch { throw new Error("Resolve invalid or duplicate entries in scenario-tests.json before adding a test."); }
       const row = data.scenarios.find((one) => scenarioKey(one) === scenarioKey(selection.scenario));
       if (row?.tests.some((test) => testKey(test) === testKey(selection.test))) {
@@ -232,7 +235,7 @@ function unresolvedAssociations(data: Associations, scenarios: ReviewScenario[])
 function repairChoices(mapping: string | undefined, scenarios: ReviewScenario[]): JUnitRepairChoices | undefined {
   if (mapping === undefined || scenarios.length === 0) return undefined;
   try {
-    const unresolved = unresolvedAssociations(parseAssociations(mapping), scenarios);
+    const unresolved = unresolvedAssociations(parseJUnitAssociations(mapping), scenarios);
     if (unresolved.length === 0) return undefined;
     return { unresolved, scenarios: scenarios.map(({ capability, requirement, scenario }) => ({ capability, requirement, scenario })) };
   } catch {
@@ -253,7 +256,7 @@ export function junitScenarioSummary(scenarios: ReviewScenario[], mapping: strin
   const rows = new Map<string, z.infer<typeof identity>[]>();
   if (mapping !== undefined) {
     try {
-      const data = parseAssociations(mapping);
+      const data = parseJUnitAssociations(mapping);
       for (const row of data.scenarios) rows.set(scenarioKey(row), row.tests);
       const unresolved = unresolvedAssociations(data, scenarios);
       if (unresolved.length > 0) {
@@ -297,7 +300,65 @@ export function junitScenarioSummary(scenarios: ReviewScenario[], mapping: strin
   return lines;
 }
 
-export async function readJUnitReview(root: string, change: string, head: string, scenarios: ReviewScenario[]):
+function indexTests(tests: TestCase[]): Map<string, TestCase | null> {
+  const result = new Map<string, TestCase | null>();
+  for (const test of tests) {
+    const key = testKey(test);
+    result.set(key, result.has(key) ? null : test);
+  }
+  return result;
+}
+
+export function junitDifference(base: TestCase[], current: TestCase[]) {
+  const before = indexTests(base);
+  const after = indexTests(current);
+  const observed = (test: TestCase | null | undefined) => test === null ? "ambiguous" : test?.state ?? "absent";
+  return [...new Set([...before.keys(), ...after.keys()])].sort().flatMap((key) => {
+    const baseline = observed(before.get(key));
+    const reviewed = observed(after.get(key));
+    if (baseline === reviewed && baseline !== "ambiguous") return [];
+    const [classname, name] = JSON.parse(key) as [string, string];
+    return [{ key, classname, name, baseline, reviewed }];
+  });
+}
+
+function junitComparison(baseline: Snapshot | undefined, current: Snapshot | undefined,
+  base: string, head: string, mapping: string | undefined, scenarios: ReviewScenario[]): string[] {
+  const lines = ["", "### JUnit changes since the target", ""];
+  lines.push(`- Expected baseline ${literal(base)} and reviewed commit ${literal(head)}.`);
+  if (!baseline) return [...lines, "- Import a JUnit baseline for the target commit."];
+  if (baseline.testedCommit !== base) return [...lines, `- The saved baseline tested ${literal(baseline.testedCommit)}. Import a report for the current target.`];
+  if (!current) return [...lines, "- Import a JUnit report for the reviewed commit."];
+  if (current.testedCommit !== head) return [...lines, `- The saved review report tested ${literal(current.testedCommit)}. Import a report for this review.`];
+  lines.push(`- The baseline revision is user-declared. The review report revision is ${current.ciSource ? "reported by CI" : "user-declared"}.`);
+  const changes = junitDifference(baseline.tests, current.tests);
+  if (!changes.length) return [...lines, "- No changed testcase outcomes were observed."];
+  const matches = new Map<string, string[]>();
+  try {
+    const keys = new Set(scenarios.map(scenarioKey));
+    for (const row of parseJUnitAssociations(mapping).scenarios) {
+      if (!keys.has(scenarioKey(row))) continue;
+      for (const identity of row.tests) {
+        const key = testKey(identity);
+        const titles = matches.get(key) ?? [];
+        if (titles.length < 3) titles.push(`${row.capability} / ${row.requirement} / ${row.scenario}`);
+        matches.set(key, titles);
+      }
+    }
+  } catch {
+    lines.push("- Scenario associations could not be read.");
+  }
+  lines.push(`- ${changes.length} changed or ambiguous testcase(s). An absent testcase has no observed outcome.`);
+  for (const row of changes.slice(0, 40)) {
+    const related = matches.get(row.key) ?? [];
+    lines.push(`- ${literal(row.classname)} / ${literal(row.name)}: ${row.baseline} to ${row.reviewed}.`);
+    if (related.length) lines.push(`  - Scenarios: ${related.map(literal).join(", ")}.`);
+  }
+  if (changes.length > 40) lines.push(`- Showing 40 of ${changes.length} rows.`);
+  return lines;
+}
+
+export async function readJUnitReview(root: string, change: string, head: string, scenarios: ReviewScenario[], base?: string):
 Promise<{ lines: string[]; choices?: JUnitMappingChoices; repair?: JUnitRepairChoices }> {
   const git = openGit(root);
   const mapping = await git.raw(["show", `${head}:openspec/changes/${change}/scenario-tests.json`]).catch(() => undefined);
@@ -306,6 +367,10 @@ Promise<{ lines: string[]; choices?: JUnitMappingChoices; repair?: JUnitRepairCh
   try { report = await readJUnit(root, change); }
   catch { return { repair, lines: [...junitScenarioSummary(scenarios, mapping, undefined, head), "- Saved JUnit evidence could not be read; import a new report."] }; }
   const lines = junitScenarioSummary(scenarios, mapping, report, head);
+  if (base !== undefined) {
+    const baseline = await readJUnit(root, change, true).catch(() => undefined);
+    lines.push(...junitComparison(baseline, report, base, head, mapping, scenarios));
+  }
   if (!report || scenarios.length === 0) return { lines, repair };
   const counts = new Map<string, number>();
   for (const test of report.tests) counts.set(testKey(test), (counts.get(testKey(test)) ?? 0) + 1);

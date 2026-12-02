@@ -8,6 +8,7 @@
 import { parseCheckStatus, pullRequestTimes, recordOpenPullRequestTarget, type BranchPullRequest, type MergeMethod, type BranchPullRequestState, type Forge, type OpenPullRequestTarget, type PullRequestCheckStatus, type PullRequestRef, type PullRequestsByBranch } from "./gh-pr-gateway.js";
 import { say, type MessageCode, type SaidMessage } from "./message-register.js";
 import { readGitHubChecks, type GitHubCheckTarget, type ReviewCheckOptions } from "./github-checks.js";
+import { readMergeSignal } from "./merge-readiness.js";
 import { readGiteaReviewChecks, readGitLabReviewChecks } from "./http-review-checks.js";
 import { assertIssueNumber, readForgeIssue } from "./forge-issue.js";
 import { readGiteaJUnit, readGitLabJUnit } from "./ci-junit.js";
@@ -139,6 +140,14 @@ export function createGiteaForge(options: HttpForgeOptions): Forge {
       assertIssueNumber(number);
       return readForgeIssue(await call(options, headers(), "GET", `${api}/issues/${number}`, undefined, AbortSignal.timeout(15_000), "error"), number, "gitea");
     },
+    async reviewMergeSignal(target, requiredApprovals) {
+      const read = (suffix: string) => call(options, headers(), "GET", `${api}/pulls/${target.number}${suffix}`,
+        undefined, AbortSignal.timeout(15_000), "error");
+      const [request, reviews] = await Promise.all([read(""), requiredApprovals
+        ? read("/reviews?limit=50&page=1").catch(() => undefined) : undefined]);
+      return readMergeSignal("gitea", target, request,
+        requiredApprovals ? { required: requiredApprovals, response: reviews } : undefined);
+    },
     reviewChecks: (target, checkOptions) => readGiteaReviewChecks(
       (suffix) => call(options, headers(), "GET", api + suffix, undefined, AbortSignal.timeout(15_000), "error"), options.base, target, checkOptions),
     async pullRequestsByBranch(): Promise<PullRequestsByBranch> {
@@ -227,6 +236,10 @@ export function createGitLabForge(options: HttpForgeOptions): Forge {
     async readIssue(number) {
       assertIssueNumber(number);
       return readForgeIssue(await call(options, headers(), "GET", `${api}/issues/${number}`, undefined, AbortSignal.timeout(15_000), "error"), number, "gitlab");
+    },
+    async reviewMergeSignal(target) {
+      return readMergeSignal("gitlab", target, await call(options, headers(), "GET", `${api}/merge_requests/${target.number}`,
+        undefined, AbortSignal.timeout(15_000), "error"));
     },
     reviewChecks: (target, checkOptions) => readGitLabReviewChecks(
       (suffix) => call(options, headers(), "GET", api + suffix, undefined, AbortSignal.timeout(15_000), "error"), options.base, target, checkOptions),
@@ -346,6 +359,10 @@ export function createGitHubApiForge(options: HttpForgeOptions & { apiBase?: str
     async readIssue(number) {
       assertIssueNumber(number);
       return readForgeIssue(await call(options, headers(), "GET", `${api}/issues/${number}`, undefined, AbortSignal.timeout(15_000), "error"), number, "github");
+    },
+    async reviewMergeSignal(target) {
+      return readMergeSignal("github", target, await call(options, headers(), "GET", `${api}/pulls/${target.number}`,
+        undefined, AbortSignal.timeout(15_000), "error"));
     },
     ...(apiBase === "https://api.github.com" ? {
       githubChecks: (target: GitHubCheckTarget, checkOptions?: ReviewCheckOptions) =>
