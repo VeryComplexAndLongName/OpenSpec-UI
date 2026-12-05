@@ -18,3 +18,5 @@
 - Core tests cover immutable PR revisions, missing check results, incomplete files, and exact local tag and archive evidence.
 - The public GitHub PR #964 was opened through the reader with its published head and a text diff.
 - Browser smoke covers authenticated route boundaries, report selection, and copying both summaries. Native tests cover the command vocabulary and asks-first registration.
+
+Full verification passed in Gitea Quality run 11182 on implementation head 6c6e238942f11a387b8926b66224319cc123e13f.
