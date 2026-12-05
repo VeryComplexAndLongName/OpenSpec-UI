@@ -16,9 +16,8 @@ whose outcomes changed. It identifies tests by classname and name, and shows
 committed scenario associations. If one report is stale, use the displayed
 commit to select updated evidence. An absent testcase has no observed outcome.
 
-Choose **Open Example** to try linking the sample checkout scenario to a
-testcase and copying its summary. The exercise works with disposable sample
-data and uses no workspace or forge.
+Choose **Try PR Review** to link the sample checkout scenario to a testcase
+and copy its summary. Follow the [one-minute exercise](try-pr-review.md).
 
 Open **Show Requirement History** from a row in **Specs** and choose a canonical
 heading. Workbench shows exact matches in the checkout's active and archived

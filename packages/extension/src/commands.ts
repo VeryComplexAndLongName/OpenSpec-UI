@@ -16,6 +16,7 @@ import {
   PR_REVIEW_EXERCISE_SCENARIO,
   PR_REVIEW_EXERCISE_TESTS,
   practiceJUnitMapping,
+  prReviewFeedbackDraft,
   previewIssueChange,
   createChangeFromIssue,
   type JUnitImport,
@@ -1323,15 +1324,15 @@ function warnArchivedRelation(change: string): void {
 }
 
 export function registerCommands(context: vscode.ExtensionContext, deps: CommandsDeps): void {
-  context.subscriptions.push(vscode.commands.registerCommand("openspec-ui.openExample", async () => {
+  const showPrReviewExample = async () => {
     const copy = "Copy PR summary";
     const link = "Save Sample Mapping";
     let review = PR_REVIEW_EXAMPLE;
     for (;;) {
       const doc = await vscode.workspace.openTextDocument({ language: "markdown", content: prReviewMarkdown(review) });
       await vscode.window.showTextDocument(doc, { preview: false });
-      const action = await vscode.window.showInformationMessage(review.title, copy, link);
-      if (action === copy) await copyPrReviewSummary(review.summary);
+      const action = await vscode.window.showInformationMessage(say("OSW-CHG-041").text, copy, link);
+      if (action === copy) await copyPrReviewSummary(review.summary, false, true);
       if (action !== link) return;
       const test = await vscode.window.showQuickPick(PR_REVIEW_EXERCISE_TESTS.map((entry) => ({
         label: entry.name, description: entry.classname, id: entry.id,
@@ -1339,7 +1340,11 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
       if (!test) return;
       review = practiceJUnitMapping(test.id);
     }
-  }));
+  };
+  context.subscriptions.push(
+    vscode.commands.registerCommand("openspec-ui.tryPrReview", showPrReviewExample),
+    vscode.commands.registerCommand("openspec-ui.openExample", showPrReviewExample),
+  );
   const timelinePanel = new TimelineWebviewPanel({ extensionUri: context.extensionUri });
   context.subscriptions.push(
     vscode.commands.registerCommand("openspec-ui.sendFeedback", () => vscode.env.openExternal(vscode.Uri.parse(WORKBENCH_ISSUE_DRAFT))),
@@ -3281,11 +3286,19 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
   );
 }
 
-async function copyPrReviewSummary(summary: string, repair = false): Promise<void> {
+async function copyPrReviewSummary(summary: string, repair = false, sample = false): Promise<void> {
   try {
     await vscode.env.clipboard.writeText(summary);
-    void vscode.window.showInformationMessage(say(repair ? "OSW-CHG-017" : "OSW-CHG-008").text);
   } catch {
     void vscode.window.showErrorMessage(say(repair ? "OSW-CHG-018" : "OSW-CHG-009").text);
+    return;
+  }
+  if (sample) {
+    const open = "Open Feedback Draft";
+    if (await vscode.window.showInformationMessage(say("OSW-CHG-040").text, open) === open) {
+      await vscode.env.openExternal(vscode.Uri.parse(prReviewFeedbackDraft()));
+    }
+  } else {
+    void vscode.window.showInformationMessage(say(repair ? "OSW-CHG-017" : "OSW-CHG-008").text);
   }
 }

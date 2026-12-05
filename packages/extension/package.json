@@ -61,8 +61,8 @@
         "icon": "$(search-fuzzy)"
       },
       {
-        "command": "openspec-ui.openExample",
-        "title": "Open Example",
+        "command": "openspec-ui.tryPrReview",
+        "title": "Try PR Review",
         "icon": "$(notebook)",
         "category": "OpenSpec Workbench"
       },

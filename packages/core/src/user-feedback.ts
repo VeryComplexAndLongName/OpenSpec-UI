@@ -1,6 +1,14 @@
 import type { FailureCause } from "./failure-diagnosis.js";
+import { PR_REVIEW_FEEDBACK_QUESTION } from "./message-register.js";
 
 export const WORKBENCH_ISSUE_DRAFT = "https://github.com/VeryComplexAndLongName/OpenSpec-UI/issues/new";
+
+export function prReviewFeedbackDraft(): string {
+  const draft = new URL(WORKBENCH_ISSUE_DRAFT);
+  draft.searchParams.set("title", "PR Review feedback");
+  draft.searchParams.set("body", `${PR_REVIEW_FEEDBACK_QUESTION}\n\n`);
+  return draft.href;
+}
 
 export interface FeedbackFacts {
   workbench?: string;
