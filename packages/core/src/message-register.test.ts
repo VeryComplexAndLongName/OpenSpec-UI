@@ -457,6 +457,18 @@ const GIVEN = [
   "OSW-CHG-039",
   "OSW-CHG-040",
   "OSW-CHG-041",
+  "OSW-NET-109",
+  "OSW-NET-110",
+  "OSW-NET-111",
+  "OSW-NET-112",
+  "OSW-NET-113",
+  "OSW-GIT-081",
+  "OSW-GIT-082",
+  "OSW-GIT-083",
+  "OSW-GIT-084",
+  "OSW-GIT-085",
+  "OSW-GIT-086",
+  "OSW-GIT-087",
 ];
 
 /** Messages said in place rather than from the register, counted by

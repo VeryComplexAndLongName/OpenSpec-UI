@@ -40,6 +40,7 @@ export const ACTION_VERBS: readonly ActionVerb[] = [
   { verb: "Show", group: "inspect" },
   { verb: "Open", group: "inspect" },
   { verb: "Try", group: "inspect" },
+  { verb: "Compare", group: "inspect" },
   { verb: "Find", group: "inspect" },
   { verb: "Explain", group: "inspect" },
   { verb: "Recommend", group: "inspect" },
@@ -90,7 +91,7 @@ export const ACTION_NOUNS: readonly string[] = [
   "Workbench", "Main", "Landed Changes", "Logs", "Path", "Done Tasks", "Example", "OpenSpec Locations",
   "Chain", "Agents", "Command", "Proposal", "Design", "Stage Agents", "Settings", "Templates", "Summary", "Configuration", "Processes",
   "Full PR Diff", "Changes Since Last Review",
-  "Issue", "Change From Issue",
+  "Issue", "Change From Issue", "PR Review Link", "Releases", "Release Summary",
 ];
 
 /** The verb an action is named by. */

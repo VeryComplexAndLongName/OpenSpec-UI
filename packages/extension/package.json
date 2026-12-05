@@ -67,6 +67,18 @@
         "category": "OpenSpec Workbench"
       },
       {
+        "command": "openspec-ui.openPrReviewLink",
+        "title": "Open PR Review Link...",
+        "category": "OpenSpec Workbench",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "openspec-ui.compareReleases",
+        "title": "Compare Releases...",
+        "category": "OpenSpec Workbench",
+        "icon": "$(versions)"
+      },
+      {
         "command": "openspec-ui.sendFeedback",
         "title": "Send Feedback",
         "category": "OpenSpec Workbench",
