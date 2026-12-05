@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.113.0
+
+### Minor Changes
+
+- 5853fba: Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft.
+- 40ec976: - See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence.
+  - Practice linking a testcase and copying a summary in the PR Review example.
+  - Open requirement history from Specs to find active proposals, archived changes and linked scenarios.
+- 00b4a4f: - Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks.
+  - Compare two local release tags by requirement and copy a report with available archive notes and test associations.
+
+### Patch Changes
+
+- Updated dependencies [5853fba]
+- Updated dependencies [40ec976]
+- Updated dependencies [00b4a4f]
+  - @openspec-ui/server@1.69.0
+  - @openspec-ui/core@0.153.0
+  - @openspec-ui/webui@1.97.0
+
 ## 0.112.0
 
 ### Minor Changes
