@@ -103,6 +103,50 @@ test("opens the read-only PR Review example and copies it", async ({ page, conte
   await expect(root).toHaveValue(workspaceRoot);
 });
 
+test("opens a public PR by link and compares two releases in standalone Workbench", async ({ page, context, request }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const api = `${baseUrl}/api/review-reading`;
+  const link = "https://github.com/team/app/pull/42";
+  const authenticated = { "x-openspec-ui-token": server.accessToken };
+  expect((await request.post(api, { data: { kind: "linked-pr", url: link } })).status()).toBe(401);
+  expect((await request.post(api, { headers: authenticated, data: { kind: "linked-pr", url: "https://invalid.test/" } })).status()).toBe(422);
+  expect((await request.post(api, { headers: authenticated, data: { kind: "tags", cwd: path.dirname(workspaceRoot) } })).status()).toBe(403);
+  const received: object[] = [];
+  await page.route("**/api/review-reading", (route) => {
+    const input = route.request().postDataJSON() as { kind: string };
+    received.push(input);
+    if (input.kind === "tags") return route.fulfill({ json: { tags: ["v1", "v2"] } });
+    const report = input.kind === "linked-pr"
+      ? { title: "PR Review #42", summary: `## PR Review #42\n\n[Open the pull request](<${link}>)`, diff: "+OpenSpec delta", truncated: false }
+      : { title: "Release requirement comparison", summary: "## Release requirement comparison\n\n- Modified checkout totals.", diff: null, truncated: false };
+    return route.fulfill({ json: { report } });
+  });
+  await page.goto(`${baseUrl}/#token=${encodeURIComponent(server.accessToken)}`);
+  await page.getByRole("button", { name: "Open PR Review Link", exact: true }).click();
+  const linked = page.getByRole("dialog", { name: "Open PR Review Link" });
+  await linked.getByLabel("Public GitHub pull request URL").fill(link);
+  await linked.getByRole("button", { name: "Open PR Review Link", exact: true }).click();
+  await expect(linked.getByRole("link", { name: "Open the pull request" })).toHaveAttribute("href", link);
+  await expect(linked.getByLabel("Committed diff")).toContainText("+OpenSpec delta");
+  await linked.getByRole("button", { name: "Copy PR summary" }).click();
+  await expect(linked.getByRole("status")).toHaveText("PR summary copied.");
+  await linked.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Compare Releases", exact: true }).click();
+  const compare = page.getByRole("dialog", { name: "Compare Releases" });
+  await compare.getByLabel("Base release tag").selectOption("v1");
+  await compare.getByLabel("Target release tag").selectOption("v2");
+  await compare.getByRole("button", { name: "Compare Releases", exact: true }).click();
+  await expect(compare.getByText("Modified checkout totals.")).toBeVisible();
+  await compare.getByRole("button", { name: "Copy Release Summary" }).click();
+  await expect(compare.getByRole("status")).toHaveText("Release summary copied.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Modified checkout totals.");
+  expect(received).toEqual([
+    { kind: "linked-pr", url: link },
+    { kind: "tags", cwd: workspaceRoot },
+    { kind: "release", cwd: workspaceRoot, base: "v1", target: "v2" },
+  ]);
+});
+
 test("loads, edits, and saves an accessible standalone change", async ({ page }) => {
   test.setTimeout(60000);
   const pageErrors: Error[] = [];

@@ -483,3 +483,8 @@ export async function readPrReview(root: string, changeName: string, sources: {
     ...(findingsCommentDestination === undefined ? {} : { findingsCommentDestination }),
     ...(repair?.task === undefined ? {} : { ciRepairTask: repair.task }) };
 }
+/** Keep remote titles and filenames plain when rendering or copying a report. */
+export function reportText(value: string): string {
+  return value.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").slice(0, 400)
+    .replace(/[\\`*_{}[\]()#+.!|<>]/gu, "\\$&");
+}

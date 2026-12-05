@@ -51,7 +51,7 @@ export function extractModifiedSection(source: string): string | undefined {
   return extractDeltaSection(source, "MODIFIED");
 }
 
-export function extractDeltaSection(source: string, operation: "ADDED" | "MODIFIED"): string | undefined {
+export function extractDeltaSection(source: string, operation: "ADDED" | "MODIFIED" | "REMOVED"): string | undefined {
   const lines = source.split(/\r?\n/);
   const startIndex = lines.findIndex((line) => line.trim() === `## ${operation} Requirements`);
   if (startIndex === -1) return undefined;

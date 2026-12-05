@@ -85,6 +85,8 @@ export * from "./workbench-run-journal.js";
 export * from "./workbench-recovery.js";
 export * from "./agent-detection.js";
 export * from "./environment-report.js";
+export { readLinkedPrReview, parseLinkedPullRequest, type LinkedPullRequest } from "./linked-pr-review.js";
+export { compareReleaseRequirements, listReleaseTags } from "./release-requirements.js";
 export { WORKBENCH_ISSUE_DRAFT, prReviewFeedbackDraft } from "./user-feedback.js";
 export * from "./changeset-reminder.js";
 export * from "./change-dates.js";

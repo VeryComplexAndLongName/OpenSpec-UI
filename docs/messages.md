@@ -2726,6 +2726,62 @@ Why: There is no local review reference to compare with the current commit.
 
 What to do: Choose Mark as reviewed at the commit you reviewed.
 
+### OSW-GIT-081
+
+> error: Choose an existing local tag that resolves to a commit.
+
+Why: The tag name was invalid or its Git commit is unavailable.
+
+What to do: Use a local release tag from this repository.
+
+### OSW-GIT-082
+
+> error: A release document exceeds the comparison reading limit.
+
+Why: A committed OpenSpec document is too large for this report.
+
+What to do: Inspect the document directly in Git.
+
+### OSW-GIT-083
+
+> info: The release comparison is ready.
+
+Why: Both local tags were resolved and their requirements compared.
+
+What to do: Copy the summary or inspect the linked archival evidence.
+
+### OSW-GIT-084
+
+> info: Release summary copied.
+
+Why: The comparison summary was written to the clipboard.
+
+What to do: Paste the comparison where release readers can find it.
+
+### OSW-GIT-085
+
+> error: A canonical spec has duplicate requirement headings.
+
+Why: The same heading names two requirements in one committed capability.
+
+What to do: Disambiguate the headings in an updated release.
+
+### OSW-GIT-086
+
+> error: Could not copy the release summary.
+
+Why: The host clipboard did not accept the report.
+
+What to do: Select the report text and copy it manually.
+
+### OSW-GIT-087
+
+> info: There are no local release tags to compare.
+
+Why: Git did not return any local tags.
+
+What to do: Fetch or create the tags in the repository first.
+
 ### OSW-GIT-101
 
 > error: Nothing of {name} was committed: {why}
@@ -3275,6 +3331,46 @@ What to do: Check the pull request in Gitea, then try again.
 Why: GitHub's answer carried no head commit, so its checks cannot be read.
 
 What to do: Check the pull request on GitHub, then try again.
+
+### OSW-NET-109
+
+> error: Enter a public GitHub pull request URL.
+
+Why: The link is outside the supported public GitHub pull request format.
+
+What to do: Use a github.com repository pull request URL.
+
+### OSW-NET-110
+
+> error: The GitHub response exceeds the review reading limit.
+
+Why: The public response is larger than this workflow can safely read.
+
+What to do: Open the pull request in GitHub or review a local checkout.
+
+### OSW-NET-111
+
+> error: GitHub returned {status} for this public review.
+
+Why: GitHub rejected or limited the requested public resource.
+
+What to do: Verify access to the pull request and try again.
+
+### OSW-NET-112
+
+> error: The public pull request revisions could not be read.
+
+Why: GitHub did not return valid revisions for the requested repository and pull request.
+
+What to do: Open a valid public GitHub pull request.
+
+### OSW-NET-113
+
+> warning: The pull request changed while it was being read.
+
+Why: The published base or head no longer matches the original comparison.
+
+What to do: Open the link again to read the current commits.
 
 ### OSW-NET-201
 

@@ -84,6 +84,7 @@ import {
   handleProcessesListRequest,
 } from "./recovery-rest.js";
 import { handleChangeActionRequest } from "./change-actions-rest.js";
+import { handleReviewReadingRequest } from "./review-reading-rest.js";
 import { handleComplianceRequest } from "./compliance-rest.js";
 import { handleLedgerProcessesListRequest, handleLedgerProcessTerminateRequest } from "./process-ledger-rest.js";
 
@@ -463,6 +464,10 @@ export function createServer(options: ServerOptions): OpenSpecUiServer {
     }
     if (req.method === "POST" && req.url === "/api/processes/rollback-change") {
       void handleChangeRollbackRequest(req, res, requestPolicy, resolveRecoveryService);
+      return;
+    }
+    if (req.method === "POST" && req.url === "/api/review-reading") {
+      void handleReviewReadingRequest(req, res, requestPolicy);
       return;
     }
     if (req.method === "POST" && req.url === "/api/change-action") {

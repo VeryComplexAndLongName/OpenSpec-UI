@@ -35,6 +35,9 @@ import {
   readTaskChecklist,
   readChangeHarnessConfig,
   readPrReview,
+  readLinkedPrReview,
+  compareReleaseRequirements,
+  listReleaseTags,
   readSpecArchivePreview,
   readSpecOverlapReport,
   readRequirementHistory,
@@ -1344,6 +1347,50 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
   context.subscriptions.push(
     vscode.commands.registerCommand("openspec-ui.tryPrReview", showPrReviewExample),
     vscode.commands.registerCommand("openspec-ui.openExample", showPrReviewExample),
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand("openspec-ui.openPrReviewLink", async () => {
+      const url = await vscode.window.showInputBox({ prompt: "Public GitHub pull request URL", ignoreFocusOut: true });
+      if (!url) return;
+      try {
+        const report = await readLinkedPrReview(url);
+        await openMarkdownDocument(report.title, prReviewMarkdown(report));
+        const copy = "Copy PR summary";
+        if (await vscode.window.showInformationMessage(report.title, copy) === copy) {
+          await copyPrReviewSummary(report.summary);
+        }
+      } catch (error) {
+        void vscode.window.showErrorMessage(error instanceof Error ? error.message : say("OSW-NET-112").text);
+      }
+    }),
+    vscode.commands.registerCommand("openspec-ui.compareReleases", async () => {
+      const cwd = deps.getWorkspaceRoot();
+      if (!cwd) { warnNoWorkspace(); return; }
+      try {
+        const tags = await listReleaseTags(cwd);
+        if (!tags.length) {
+          void vscode.window.showInformationMessage(say("OSW-GIT-087").text);
+          return;
+        }
+        const base = await vscode.window.showQuickPick(tags, { placeHolder: "Choose the base release tag" });
+        if (base === undefined) return;
+        const target = await vscode.window.showQuickPick(tags, { placeHolder: "Choose the target release tag" });
+        if (target === undefined) return;
+        const report = await compareReleaseRequirements(cwd, base, target);
+        await openMarkdownDocument(report.title, report.summary);
+        const copy = "Copy Release Summary";
+        if (await vscode.window.showInformationMessage(say("OSW-GIT-083").text, copy) === copy) {
+          try {
+            await vscode.env.clipboard.writeText(report.summary);
+            void vscode.window.showInformationMessage(say("OSW-GIT-084").text);
+          } catch {
+            void vscode.window.showErrorMessage(say("OSW-GIT-086").text);
+          }
+        }
+      } catch (error) {
+        void vscode.window.showErrorMessage(error instanceof Error ? error.message : say("OSW-GIT-081").text);
+      }
+    }),
   );
   const timelinePanel = new TimelineWebviewPanel({ extensionUri: context.extensionUri });
   context.subscriptions.push(

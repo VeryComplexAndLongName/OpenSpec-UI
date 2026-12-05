@@ -244,6 +244,48 @@ export const MESSAGES = {
 
   // GIT: git, branches, worktrees, push, pull requests
   // (a-change-is-committed-where-it-is-made).
+  "OSW-GIT-081": {
+    level: "error",
+    text: "Choose an existing local tag that resolves to a commit.",
+    why: "The tag name was invalid or its Git commit is unavailable.",
+    todo: "Use a local release tag from this repository.",
+  },
+  "OSW-GIT-082": {
+    level: "error",
+    text: "A release document exceeds the comparison reading limit.",
+    why: "A committed OpenSpec document is too large for this report.",
+    todo: "Inspect the document directly in Git.",
+  },
+  "OSW-GIT-083": {
+    level: "info",
+    text: "The release comparison is ready.",
+    why: "Both local tags were resolved and their requirements compared.",
+    todo: "Copy the summary or inspect the linked archival evidence.",
+  },
+  "OSW-GIT-084": {
+    level: "info",
+    text: "Release summary copied.",
+    why: "The comparison summary was written to the clipboard.",
+    todo: "Paste the comparison where release readers can find it.",
+  },
+  "OSW-GIT-085": {
+    level: "error",
+    text: "A canonical spec has duplicate requirement headings.",
+    why: "The same heading names two requirements in one committed capability.",
+    todo: "Disambiguate the headings in an updated release.",
+  },
+  "OSW-GIT-086": {
+    level: "error",
+    text: "Could not copy the release summary.",
+    why: "The host clipboard did not accept the report.",
+    todo: "Select the report text and copy it manually.",
+  },
+  "OSW-GIT-087": {
+    level: "info",
+    text: "There are no local release tags to compare.",
+    why: "Git did not return any local tags.",
+    todo: "Fetch or create the tags in the repository first.",
+  },
   "OSW-GIT-001": {
     level: "warning",
     text: "{name} has no worktree of its own: {why}.",
@@ -2660,6 +2702,36 @@ export const MESSAGES = {
     text: "GitHub did not say which commit the pull request is at",
     why: "GitHub's answer carried no head commit, so its checks cannot be read.",
     todo: "Check the pull request on GitHub, then try again.",
+  },
+  "OSW-NET-109": {
+    level: "error",
+    text: "Enter a public GitHub pull request URL.",
+    why: "The link is outside the supported public GitHub pull request format.",
+    todo: "Use a github.com repository pull request URL.",
+  },
+  "OSW-NET-110": {
+    level: "error",
+    text: "The GitHub response exceeds the review reading limit.",
+    why: "The public response is larger than this workflow can safely read.",
+    todo: "Open the pull request in GitHub or review a local checkout.",
+  },
+  "OSW-NET-111": {
+    level: "error",
+    text: "GitHub returned {status} for this public review.",
+    why: "GitHub rejected or limited the requested public resource.",
+    todo: "Verify access to the pull request and try again.",
+  },
+  "OSW-NET-112": {
+    level: "error",
+    text: "The public pull request revisions could not be read.",
+    why: "GitHub did not return valid revisions for the requested repository and pull request.",
+    todo: "Open a valid public GitHub pull request.",
+  },
+  "OSW-NET-113": {
+    level: "warning",
+    text: "The pull request changed while it was being read.",
+    why: "The published base or head no longer matches the original comparison.",
+    todo: "Open the link again to read the current commits.",
   },
   "OSW-NET-201": {
     level: "warning",

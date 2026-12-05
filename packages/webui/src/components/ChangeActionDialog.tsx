@@ -204,10 +204,11 @@ export function PrReviewExampleDialog({ onClose }: { onClose: () => void }): JSX
   );
 }
 
-function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
+export function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction, copyTitle = "Copy PR summary" }: {
   review: Extract<ChangeActionAnswer, { kind: "pr-review" }>["report"];
   onCopy: (summary: string, repair?: boolean) => Promise<void>;
   copyStatus: string;
+  copyTitle?: string;
   onRefresh?: () => void;
   onReviewAction?: (selection: NonNullable<ChangeActionInput["prReview"]>) => void;
 }): JSX.Element {
@@ -224,7 +225,7 @@ function PrReview({ review, onCopy, copyStatus, onRefresh, onReviewAction }: {
   const validExecution = /^[1-9]\d*$/u.test(executionId) && Number.isSafeInteger(execution);
   return (
     <>
-      <button className="button primary" type="button" onClick={() => void onCopy(review.summary)}>Copy PR summary</button>
+      <button className="button primary" type="button" onClick={() => void onCopy(review.summary)}>{copyTitle}</button>
       {onRefresh !== undefined && <button className="button" type="button" onClick={onRefresh}>Refresh PR checks</button>}
       {onReviewAction !== undefined && <button className="button" type="button" title="Prepare CI Repair Task" aria-label="Prepare CI Repair Task"
         onClick={() => onReviewAction({ prepareCiRepairTask: true })}><Wrench size={16} aria-hidden="true" /></button>}
