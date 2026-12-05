@@ -121,6 +121,11 @@ test("opens a public PR by link and compares two releases in standalone Workbenc
       : { title: "Release requirement comparison", summary: "## Release requirement comparison\n\n- Modified checkout totals.", diff: null, truncated: false };
     return route.fulfill({ json: { report } });
   });
+  // The host reads the workspace in parallel. Let those handlers finish
+  // before the test tears the fixture down, especially on Windows.
+  const workspaceReads = ["/api/change-standings", "/api/change-readiness", "/api/workspace-leftovers", "/api/human-only-inbox"]
+    .map((route) => page.waitForResponse((response) => new URL(response.url()).pathname === route)
+      .then((response) => response.finished()));
   await page.goto(`${baseUrl}/#token=${encodeURIComponent(server.accessToken)}`);
   await page.getByRole("button", { name: "Open PR Review Link", exact: true }).click();
   const linked = page.getByRole("dialog", { name: "Open PR Review Link" });
@@ -145,6 +150,7 @@ test("opens a public PR by link and compares two releases in standalone Workbenc
     { kind: "tags", cwd: workspaceRoot },
     { kind: "release", cwd: workspaceRoot, base: "v1", target: "v2" },
   ]);
+  await Promise.all(workspaceReads);
 });
 
 test("loads, edits, and saves an accessible standalone change", async ({ page }) => {
