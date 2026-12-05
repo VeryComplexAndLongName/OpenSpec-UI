@@ -87,6 +87,10 @@ export class Uri {
      * from here (changes-shows-one-change-and-who-owns-it). */
     public readonly query = "",
   ) { }
+  static parse(value: string): Uri {
+    const url = new URL(value);
+    return new Uri(value.slice(url.protocol.length + 2), url.protocol.slice(0, -1), url.pathname, url.search.slice(1));
+  }
   static file(fsPath: string): Uri {
     return new Uri(fsPath);
   }
@@ -206,7 +210,7 @@ export function createVscodeMock() {
       },
     },
     env: {
-      openExternal: vi.fn(async () => true),
+      openExternal: vi.fn(async (_uri: Uri) => true),
       clipboard: { writeText: vi.fn(async (_text: string) => undefined) },
     },
     _documentContents: documentContents,

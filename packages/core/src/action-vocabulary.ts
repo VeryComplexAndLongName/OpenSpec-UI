@@ -39,6 +39,7 @@ export const ACTION_VERBS: readonly ActionVerb[] = [
   { verb: "Confirm", group: "respond" },
   { verb: "Show", group: "inspect" },
   { verb: "Open", group: "inspect" },
+  { verb: "Try", group: "inspect" },
   { verb: "Find", group: "inspect" },
   { verb: "Explain", group: "inspect" },
   { verb: "Recommend", group: "inspect" },
@@ -84,7 +85,7 @@ export const ACTION_NOUNS: readonly string[] = [
   "JUnit XML", "JUnit Baseline", "CI JUnit Report", "CI Repair Task", "Sample Mapping", "Requirement History", "Requirement Source", "Scoped Instructions", "Dependabot", "LLM Key", "Key", "Team", "People", "Owner", "Implementer",
   "Presence", "Lock", "Lease", "Checks", "GitHub checks", "PR checks", "Manifest", "Workspace", "Pipeline", "Dashboard", "Views",
   "Archive", "Archive Preview", "Spec Overlaps", "Archive Filter", "Specs Filter", "Graph Filter", "Process", "Implementation", "Typecheck",
-  "Tests", "Lint", "CLI View", "Changes", "Actions", "Compliance", "Ledger Process", "Feedback", "diagnostics",
+  "Tests", "Lint", "CLI View", "Changes", "Actions", "Compliance", "Ledger Process", "Feedback", "Feedback Draft", "diagnostics",
   // The web UI's controls (every-control-is-a-verb-and-a-noun).
   "Workbench", "Main", "Landed Changes", "Logs", "Path", "Done Tasks", "Example", "OpenSpec Locations",
   "Chain", "Agents", "Command", "Proposal", "Design", "Stage Agents", "Settings", "Templates", "Summary", "Configuration", "Processes",

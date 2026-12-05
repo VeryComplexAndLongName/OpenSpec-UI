@@ -2068,7 +2068,7 @@ function StandaloneApp() {
               <div className="openspec-panel-head">
                 <h2>Where the work happens</h2>
                 <span className="openspec-panel-head-note">the workspace every command runs in</span>
-                <button className="button" type="button" onClick={() => setShowReviewExample(true)}>Open Example</button>
+                <button className="button" type="button" onClick={() => setShowReviewExample(true)}>Try PR Review</button>
                 <button className="button" type="button" disabled={!cwd.trim()} onClick={() => setShowOpenSpecLocations(true)}>Show OpenSpec Locations</button>
               </div>
               {showReviewExample && (

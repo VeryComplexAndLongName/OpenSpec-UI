@@ -3493,6 +3493,38 @@ describe("openspec-ui.sendMessage (the-operator-can-say-something-to-a-run)", ()
 });
 
 
+describe("PR Review example feedback", () => {
+  it("only opens a fixed feedback draft when invited after a successful copy", async () => {
+    vscodeMock.window.showInformationMessage.mockResolvedValueOnce("Copy PR summary").mockResolvedValueOnce("Open Feedback Draft");
+    registerCommands(makeContext() as unknown as import("vscode").ExtensionContext, makeDeps());
+
+    await vscodeMock._registeredCommands.get("openspec-ui.tryPrReview")?.();
+
+    expect(vscodeMock.env.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining("fictional checkout change"));
+    expect(vscodeMock.window.showInformationMessage).toHaveBeenNthCalledWith(
+      2, expect.stringContaining("PR summary copied. What would stop you"), "Open Feedback Draft",
+    );
+    expect(vscodeMock.env.openExternal).toHaveBeenCalledTimes(1);
+    const uri = vscodeMock.env.openExternal.mock.calls[0]?.[0];
+    const draft = new URL(String(uri));
+    expect(draft.origin + draft.pathname).toBe("https://github.com/VeryComplexAndLongName/OpenSpec-UI/issues/new");
+    expect(draft.searchParams.get("body")).toBe("What would stop you from using PR Review on your next real pull request?\n\n");
+    expect(readPrReviewMock).not.toHaveBeenCalled();
+  });
+
+  it("does not offer a draft when the clipboard is unavailable", async () => {
+    vscodeMock.window.showInformationMessage.mockResolvedValueOnce("Copy PR summary");
+    vscodeMock.env.clipboard.writeText.mockRejectedValueOnce(new Error("Clipboard unavailable"));
+    registerCommands(makeContext() as unknown as import("vscode").ExtensionContext, makeDeps());
+
+    await vscodeMock._registeredCommands.get("openspec-ui.tryPrReview")?.();
+
+    expect(vscodeMock.window.showErrorMessage).toHaveBeenCalled();
+    expect(vscodeMock.window.showInformationMessage).toHaveBeenCalledTimes(1);
+    expect(vscodeMock.env.openExternal).not.toHaveBeenCalled();
+  });
+});
+
 describe("PR Review JUnit command adapter", () => {
   const head = "a".repeat(40);
   const imported = { head, testedCommit: "b".repeat(40), xml: "<testsuite/>" };

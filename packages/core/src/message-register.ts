@@ -12,6 +12,8 @@
 //
 // A leaf with no imports, so `webui` reads it as the extension and the CLI do.
 
+export const PR_REVIEW_FEEDBACK_QUESTION = "What would stop you from using PR Review on your next real pull request?";
+
 export type MessageLevel = "error" | "warning" | "info";
 
 export type MessageGroup = "CHG" | "RUN" | "QST" | "PRM" | "HRN" | "AGT" | "TSK" | "VAL" | "ARC" | "GIT" | "WSP" | "KEY" | "NET" | "CLI" | "PRC";
@@ -221,6 +223,18 @@ export const MESSAGES = {
     todo: "Open the current specification from Specs and choose an existing requirement.",
   },
 
+  "OSW-CHG-040": {
+    level: "info",
+    text: `PR summary copied. ${PR_REVIEW_FEEDBACK_QUESTION}`,
+    why: "The sample summary was copied and feedback is optional.",
+    todo: "Open the feedback draft to answer, or dismiss the question.",
+  },
+  "OSW-CHG-041": {
+    level: "info",
+    text: "Find the scenario with no linked check, link its sample JUnit testcase, then copy the PR summary.",
+    why: "The fictional pull request includes a scenario with missing evidence.",
+    todo: "Read the sample review and choose its matching testcase.",
+  },
   "OSW-CHG-039": {
     level: "info",
     text: "Choose a source to inspect this requirement.",

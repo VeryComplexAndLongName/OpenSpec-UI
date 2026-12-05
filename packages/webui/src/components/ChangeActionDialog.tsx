@@ -13,7 +13,9 @@ import {
   lastDisposition,
   PR_REVIEW_EXERCISE_SCENARIO,
   PR_REVIEW_EXERCISE_TESTS,
+  PR_REVIEW_FEEDBACK_QUESTION,
   practiceJUnitMapping,
+  prReviewFeedbackDraft,
   say,
   type ChangeActionAnswer,
   type ChangeActionId,
@@ -170,6 +172,8 @@ export function PrReviewExampleDialog({ onClose }: { onClose: () => void }): JSX
   const [linked, setLinked] = useState("");
   return (
     <section className="openspec-shell-panel openspec-change-action" role="dialog" aria-modal="true" aria-label="PR Review example" tabIndex={-1}>
+      <h3>Try PR Review</h3>
+      <p>{say("OSW-CHG-041").text}</p>
       <form className="openspec-change-action-form" aria-label="Practice JUnit Mapping" onSubmit={(event) => {
         event.preventDefault();
         setLinked(test);
@@ -189,6 +193,12 @@ export function PrReviewExampleDialog({ onClose }: { onClose: () => void }): JSX
       </form>
       <PrReview review={practiceJUnitMapping(linked)}
         onCopy={async (summary) => setCopyStatus(await copyPrSummary(summary))} copyStatus={copyStatus} />
+      {copyStatus === say("OSW-CHG-008").text && (
+        <section aria-label="Optional PR Review feedback">
+          <p>{PR_REVIEW_FEEDBACK_QUESTION}</p>
+          <a href={prReviewFeedbackDraft()} target="_blank" rel="noopener noreferrer">Open Feedback Draft</a>
+        </section>
+      )}
       <button className="button" type="button" onClick={onClose}>Close</button>
     </section>
   );

@@ -80,8 +80,10 @@ test("opens the read-only PR Review example and copies it", async ({ page, conte
   await page.goto(`${baseUrl}/#token=${encodeURIComponent(server.accessToken)}`);
   const root = page.getByLabel("Workspace root (cwd)");
   await expect(root).toHaveValue(workspaceRoot);
-  await page.getByRole("button", { name: "Open Example" }).click();
+  await page.getByRole("button", { name: "Try PR Review" }).click();
   const dialog = page.getByRole("dialog", { name: "PR Review example" });
+  await expect(dialog.getByText("Find the scenario with no linked check", { exact: false })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Open Feedback Draft" })).toHaveCount(0);
   await expect(dialog.getByRole("heading", { name: "Proposal" })).toBeVisible();
   await expect(dialog.getByLabel("Committed diff")).toContainText("postalCode.trim()");
   await dialog.getByLabel("Sample testcase").selectOption("empty");
@@ -92,6 +94,11 @@ test("opens the read-only PR Review example and copies it", async ({ page, conte
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("This fictional checkout change");
   expect(copied).toContain("rejects an empty postal code: passed");
+  const feedback = dialog.getByRole("link", { name: "Open Feedback Draft" });
+  await expect(feedback).toBeVisible();
+  const draftUrl = new URL(await feedback.getAttribute("href") ?? "");
+  expect(draftUrl.pathname).toBe("/VeryComplexAndLongName/OpenSpec-UI/issues/new");
+  expect(draftUrl.searchParams.get("body")).toBe("What would stop you from using PR Review on your next real pull request?\n\n");
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(root).toHaveValue(workspaceRoot);
 });

@@ -323,6 +323,22 @@ Why: Requirement history has been read from the canonical specification and matc
 
 What to do: Open the canonical requirement or one of its matching change sources.
 
+### OSW-CHG-040
+
+> info: PR summary copied. What would stop you from using PR Review on your next real pull request?
+
+Why: The sample summary was copied and feedback is optional.
+
+What to do: Open the feedback draft to answer, or dismiss the question.
+
+### OSW-CHG-041
+
+> info: Find the scenario with no linked check, link its sample JUnit testcase, then copy the PR summary.
+
+Why: The fictional pull request includes a scenario with missing evidence.
+
+What to do: Read the sample review and choose its matching testcase.
+
 ## RUN: runs, chains, stages, checkpoints, limits
 
 ### OSW-RUN-001
