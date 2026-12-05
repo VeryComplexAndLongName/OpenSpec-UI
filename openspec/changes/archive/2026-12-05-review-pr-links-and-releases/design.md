@@ -20,3 +20,7 @@ observations distinct: archive records can predate the selected release.
 Both readers live in Core. The standalone server applies its existing
 request auth and workspace policy, and the extension invokes Core directly.
 Both hosts reuse the report and copy controls.
+
+## Verification
+
+Gitea Quality run 11182 passed on implementation head 6c6e238942f11a387b8926b66224319cc123e13f. The public GitHub reader accepts only the expected HTTPS PR route, strips the input query, and requests immutable comparison revisions through the fixed GitHub API. It rejects a moving PR. The release comparison resolves exact local tags and labels archived evidence as historical. The core suite, native contract checks, authenticated standalone Chromium journey, public PR #964, and local release tag comparison passed. The browser test waits for initial workspace reads to finish before removing its fixture.
