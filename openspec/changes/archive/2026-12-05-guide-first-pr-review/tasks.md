@@ -18,3 +18,5 @@
   testcase, copied the summary and found the optional fixed GitHub draft.
 - Core, Shared UI, Server and VS Code typechecked. Scoped ESLint, strict
   OpenSpec validation and the release notes check passed.
+
+Full verification passed in Gitea Quality run 11095 on implementation head 5853fba851c01e2ac586507348649796aa05c339.

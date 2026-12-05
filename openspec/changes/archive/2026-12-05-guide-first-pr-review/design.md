@@ -12,3 +12,7 @@ the single question as the draft body. Only an explicit user action opens
 that draft. The draft includes no clipboard, environment, user or workspace
 data. Keep this invitation on the example path so it does not interrupt
 ordinary reviews. Dismissing it requires no state to be stored.
+
+## Verification
+
+Gitea Quality run 11095 passed on implementation head 5853fba851c01e2ac586507348649796aa05c339. The sample retains its in-memory report, while the entry now explains the missing-verification task. Both hosts expose the feedback link only after copying. The GitHub draft uses a fixed title and question, and contains no workspace, clipboard or user data. The Chromium sample and native command tests passed. The old VS Code command remains callable to preserve keybindings.
