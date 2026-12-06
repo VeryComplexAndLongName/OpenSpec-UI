@@ -7479,6 +7479,112 @@
         }
       ],
       "tag": "openspec-ui-cli@0.35.0"
+    },
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "package": "openspec-ui-vscode",
+      "public": true,
+      "version": "0.113.0",
+      "released_at": "2026-12-06T08:32:50Z",
+      "prerelease": false,
+      "summary": "OpenSpec Workbench inside VS Code.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.113.0"
+      },
+      "artifacts": [
+        {
+          "kind": "vsix",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.113.0/openspec-ui-vscode-0.113.0.vsix",
+          "size_bytes": 11610781,
+          "sha256": "8e1071d7472e90e7fdf4b24a52a110969c1f648086c38079861cdf022c076351"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft."
+        },
+        {
+          "kind": "minor",
+          "summary": "- See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence. - Practice linking a testcase and copying a summary in the PR Review example. - Open requirement history from Specs to find active proposals, archived changes and linked scenarios."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks. - Compare two local release tags by requirement and copy a report with available archive notes and test associations."
+        }
+      ],
+      "tag": "openspec-ui-vscode@0.113.0"
+    },
+    {
+      "id": "standalone-app",
+      "name": "Standalone App",
+      "package": "@openspec-ui/server",
+      "public": true,
+      "version": "1.69.0",
+      "released_at": "2026-12-06T07:55:51.727Z",
+      "prerelease": false,
+      "summary": "Local web application, no editor required.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
+      },
+      "artifacts": [],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft."
+        },
+        {
+          "kind": "minor",
+          "summary": "- See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence. - Practice linking a testcase and copying a summary in the PR Review example. - Open requirement history from Specs to find active proposals, archived changes and linked scenarios."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks. - Compare two local release tags by requirement and copy a report with available archive notes and test associations."
+        }
+      ]
+    },
+    {
+      "id": "ci-cli",
+      "name": "CLI",
+      "package": "@openspec-ui/cli",
+      "public": true,
+      "version": "0.36.0",
+      "released_at": "2026-12-06T08:32:46Z",
+      "prerelease": false,
+      "summary": "Run, validate and check OpenSpec changes from a terminal or CI.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/README.md",
+        "npm": "https://www.npmjs.com/package/@openspec-ui/cli",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-cli@0.36.0"
+      },
+      "artifacts": [
+        {
+          "kind": "npm-tarball",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-cli@0.36.0/openspec-ui-cli-0.36.0.tgz",
+          "size_bytes": 2971955,
+          "sha256": "dabb590354be577c4125b525ed6f50b93d8b7fb7476d3408ff7ee58d09bf3e8c"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft."
+        },
+        {
+          "kind": "minor",
+          "summary": "- See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence. - Practice linking a testcase and copying a summary in the PR Review example. - Open requirement history from Specs to find active proposals, archived changes and linked scenarios."
+        },
+        {
+          "kind": "minor",
+          "summary": "- Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks. - Compare two local release tags by requirement and copy a report with available archive notes and test associations."
+        }
+      ],
+      "tag": "openspec-ui-cli@0.36.0"
     }
   ]
 }
