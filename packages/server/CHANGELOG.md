@@ -1,5 +1,11 @@
 # @openspec-ui/server
 
+## 1.70.0
+
+### Minor Changes
+
+- 37b5a24: - OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding.
+
 ## 1.69.0
 
 ### Minor Changes
