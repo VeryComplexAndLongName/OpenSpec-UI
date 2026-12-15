@@ -129,7 +129,13 @@ export interface OpenSpecWorkset {
   members: OpenSpecWorksetMember[];
 }
 
+export type OpenSpecPlanningLocation =
+  | { kind: "local"; path: string }
+  | { kind: "shared" | "dedicated"; path: string; store: string }
+  | { kind: "unavailable"; message: string };
+
 export interface OpenSpecLocations {
+  planning: OpenSpecPlanningLocation;
   stores: OpenSpecStore[];
   worksets: OpenSpecWorkset[];
   issues: string[];
@@ -506,15 +512,49 @@ function listStores(options: OpenSpecCliOptions): Promise<{ stores: OpenSpecStor
   return runJson(["store", "list", "--json"], options, "stores with identifiers and roots", isStoreList);
 }
 
+interface OpenSpecContextResult {
+  root: (OpenSpecRoot & { store_id?: string; binding?: string }) | null;
+  status: { severity: string; message: string }[];
+}
+
+function isContextResult(value: unknown): value is OpenSpecContextResult {
+  if (!isRecord(value) || !Array.isArray(value.status) || !value.status.every((status) =>
+    isRecord(status) && hasString(status, "severity") && hasString(status, "message"))) return false;
+  const root = value.root;
+  return root === null || (isRecord(root) && isRoot(root) && root.path.length > 0
+    && (root.store_id === undefined || hasString(root, "store_id"))
+    && (root.binding === undefined || (hasString(root, "binding") && hasString(root, "store_id"))));
+}
+
+async function readPlanningLocation(options: OpenSpecCliOptions): Promise<OpenSpecPlanningLocation> {
+  const fallback = "OpenSpec could not report the planning checkout. Check the installed CLI and workspace configuration.";
+  try {
+    // A missing binding is reported as a structured diagnosis with exit code 1.
+    const { root, status } = await runJson(
+      ["context", "--json"], options, "planning root and status", isContextResult, { acceptNonZeroExit: true },
+    );
+    if (root === null) {
+      return { kind: "unavailable", message: status.find((item) => item.severity === "error")?.message || fallback };
+    }
+    if (root.store_id === undefined) return { kind: "local", path: root.path };
+    return { kind: root.binding === undefined ? "shared" : "dedicated", path: root.path, store: root.store_id };
+  } catch {
+    return { kind: "unavailable", message: fallback };
+  }
+}
+
 export async function readOpenSpecLocations(options: OpenSpecCliOptions): Promise<OpenSpecLocations> {
-  const [stores, worksets] = await Promise.allSettled([
-    listStores(options),
-    runJson(["workset", "list", "--json"], options, "worksets with member folders", isWorksetList),
+  const [planning, [stores, worksets]] = await Promise.all([
+    readPlanningLocation(options),
+    Promise.allSettled([
+      listStores(options),
+      runJson(["workset", "list", "--json"], options, "worksets with member folders", isWorksetList),
+    ]),
   ]);
   const issues = [];
   if (stores.status === "rejected") issues.push("Registered stores could not be read. Check that the installed OpenSpec CLI supports stores and that its registry is readable.");
   if (worksets.status === "rejected") issues.push("Saved worksets could not be read. Check that the installed OpenSpec CLI supports worksets and that its settings are readable.");
-  return { stores: stores.status === "fulfilled" ? stores.value.stores : [],
+  return { planning, stores: stores.status === "fulfilled" ? stores.value.stores : [],
     worksets: worksets.status === "fulfilled" ? worksets.value.worksets : [], issues };
 }
 

@@ -21,6 +21,7 @@ const pickJUnitReportMock = vi.fn();
 vi.mock("./junit-import.js", () => ({ pickJUnitReport: (...args: unknown[]) => pickJUnitReportMock(...args) }));
 const listChangesMock = vi.fn();
 const listSpecsMock = vi.fn();
+const readOpenSpecLocationsMock = vi.fn();
 const showChangeMock = vi.fn();
 const validateChangeMock = vi.fn();
 const archiveChangeMock = vi.fn();
@@ -117,6 +118,7 @@ vi.mock("@openspec-ui/core", async () => ({
     "local-llm-acp": {},
   },
   archiveChange: (...args: unknown[]) => archiveChangeMock(...args),
+  readOpenSpecLocations: (...args: unknown[]) => readOpenSpecLocationsMock(...args),
   buildRunPlan: (...args: unknown[]) => buildRunPlanMock(...args),
   readChangeHarnessConfig: (...args: unknown[]) => readChangeHarnessConfigMock(...args),
   // Real shape, not a stub returning nothing: an empty list here would
@@ -358,6 +360,25 @@ describe("registerCommands", () => {
     commitChangeMock.mockResolvedValueOnce({ ok: false, kind: "push-rejected", said: { level: "error", code: "OSW-GIT-102", text: "The push of demo was refused: denied" } });
     await vscodeMock._registeredCommands.get("openspec-ui.commitChange")?.(row);
     expect(vscodeMock.window.showErrorMessage).toHaveBeenCalledWith("OSW-GIT-102: The push of demo was refused: denied");
+  });
+
+  it("reports the dedicated planning checkout separately from the registered Store", async () => {
+    readOpenSpecLocationsMock.mockResolvedValueOnce({
+      planning: { kind: "dedicated", path: "/workspace/bound-store", store: "contracts" },
+      stores: [{ id: "contracts", root: "/workspace/registered-store" }],
+      worksets: [],
+      issues: [],
+    });
+    const deps = makeDeps();
+    registerCommands(makeContext() as unknown as import("vscode").ExtensionContext, deps);
+    vscodeMock.window.showQuickPick.mockResolvedValueOnce({});
+
+    await vscodeMock._registeredCommands.get("openspec-ui.showOpenSpecLocations")?.();
+
+    expect(readOpenSpecLocationsMock).toHaveBeenCalledWith({ cwd: "/workspace/repo" });
+    expect(vscodeMock.workspace.openTextDocument).toHaveBeenCalledWith(expect.objectContaining({
+      content: expect.stringMatching(/Dedicated Store checkout\s+contracts \(\/workspace\/bound-store\)[\s\S]*Registered stores[\s\S]*\/workspace\/registered-store/u),
+    }));
   });
 
   it("creates a change and refreshes all trees", async () => {

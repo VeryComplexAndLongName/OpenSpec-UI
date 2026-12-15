@@ -25,6 +25,7 @@ export function OpenSpecLocationsDialog({ cwd, request, onClose }: {
   const [selected, setSelected] = useState("");
   const [detail, setDetail] = useState<OpenSpecListSpecsResult>();
   const [detailError, setDetailError] = useState("");
+  const planning = locations?.planning;
   useEffect(() => {
     const controller = new AbortController();
     void read<OpenSpecLocations>(request, cwd, controller.signal).then(
@@ -48,6 +49,13 @@ export function OpenSpecLocationsDialog({ cwd, request, onClose }: {
       {overviewError && <p role="alert">{overviewError}</p>}
       {!locations && !overviewError && <p role="status">Reading OpenSpec locations…</p>}
       {locations && <>
+        <h4>Current planning checkout</h4>
+        {planning?.kind === "unavailable" ? <p role="status">{planning.message}</p>
+          : planning && <p>
+            {planning.kind === "local" ? "Local OpenSpec project"
+              : `${planning.kind === "dedicated" ? "Dedicated" : "Shared"} Store checkout (${planning.store})`}
+            {" "}<code>{planning.path}</code>
+          </p>}
         {locations.issues.map((issue) => <p key={issue} role="status">{issue}</p>)}
         <h4>Registered stores</h4>
         {locations.stores.length === 0 ? <p>No registered stores to display.</p> :
@@ -62,8 +70,11 @@ export function OpenSpecLocationsDialog({ cwd, request, onClose }: {
         {selected && <section aria-label={`Specifications in ${selected}`}>
           <h4>Specifications in {selected}</h4>
           {detailError ? <p role="alert">{detailError}</p> : detail === undefined ? <p role="status">Reading specifications…</p>
-            : detail.specs.length === 0 ? <p>This store has no specifications.</p>
-              : <ul>{detail.specs.map((spec) => <li key={spec.id}>{spec.id} ({spec.requirementCount} requirements)</li>)}</ul>}
+            : <>
+              <p>Catalog checkout <code>{detail.root.path}</code></p>
+              {detail.specs.length === 0 ? <p>This store has no specifications.</p>
+                : <ul>{detail.specs.map((spec) => <li key={spec.id}>{spec.id} ({spec.requirementCount} requirements)</li>)}</ul>}
+            </>}
         </section>}
         <h4>Saved worksets</h4>
         {locations.worksets.length === 0 ? <p>No saved worksets to display.</p> :

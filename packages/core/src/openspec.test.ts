@@ -37,9 +37,8 @@ const {
   validateChange,
 } = await import("./openspec.js");
 
-/** Configures `spawnMock` to return a fake process that immediately
- * (on the next tick) emits the given stdout and exits with code 0. */
-function mockSuccessfulSpawn(stdout: string): void {
+/** Emits the command's stdout and reported result on the next tick. */
+function mockSuccessfulSpawn(stdout: string, exitCode = 0): void {
   const child = new FakeChildProcess();
   // The output arrives once the process has been started, as a real
   // one's does: emitting before the call raced anything the caller
@@ -47,7 +46,7 @@ function mockSuccessfulSpawn(stdout: string): void {
   spawnMock.mockImplementationOnce(() => {
     queueMicrotask(() => {
       child.stdout.emit("data", Buffer.from(stdout, "utf8"));
-      child.emit("close", 0);
+      child.emit("close", exitCode);
     });
     return child;
   });
@@ -62,10 +61,15 @@ async function loadFixture(name: string): Promise<string> {
 describe("openspec CLI wrapper (real CLI fixtures — task 5.3)", () => {
   it("reads the store and workset catalogs and scopes a spec request to a registered store", async () => {
     const registration = JSON.stringify({ stores: [{ id: "contracts", root: "/team/contracts" }] });
+    mockSuccessfulSpawn(JSON.stringify({
+      root: { path: "/team/checkout", source: "declared", store_id: "contracts", binding: "/team/web/openspec/.local/store-checkout.yaml" },
+      members: [], status: [],
+    }));
     mockSuccessfulSpawn(registration);
     mockSuccessfulSpawn(JSON.stringify({ worksets: [{ name: "checkout", members: [{ name: "web", path: "/team/web" }] }] }));
     const options = { cwd: "/team/web" };
     expect(await readOpenSpecLocations(options)).toEqual({
+      planning: { kind: "dedicated", path: "/team/checkout", store: "contracts" },
       stores: [{ id: "contracts", root: "/team/contracts" }],
       worksets: [{ name: "checkout", members: [{ name: "web", path: "/team/web" }] }],
       issues: [],
@@ -83,10 +87,35 @@ describe("openspec CLI wrapper (real CLI fixtures — task 5.3)", () => {
   });
 
   it("keeps the available worksets when the installed store command gives an incompatible result", async () => {
+    mockSuccessfulSpawn("", 1);
     mockSuccessfulSpawn("{}");
     mockSuccessfulSpawn('{"worksets":[]}');
     const result = await readOpenSpecLocations({ cwd: "/team/web" });
-    expect(result).toMatchObject({ stores: [], worksets: [], issues: [expect.stringContaining("stores could not be read")] });
+    expect(result).toMatchObject({ planning: { kind: "unavailable" }, stores: [], worksets: [],
+      issues: [expect.stringContaining("stores could not be read")] });
+  });
+
+  it("reports an unbound dedicated checkout without substituting the registered Store", async () => {
+    mockSuccessfulSpawn(JSON.stringify({ root: null, members: [], status: [{
+      severity: "error", code: "store_checkout_unbound", message: "This project needs its own checkout of 'contracts'.",
+    }] }), 1);
+    mockSuccessfulSpawn(JSON.stringify({ stores: [{ id: "contracts", root: "/team/contracts" }] }));
+    mockSuccessfulSpawn('{"worksets":[]}');
+    expect(await readOpenSpecLocations({ cwd: "/team/web" })).toEqual({
+      planning: { kind: "unavailable", message: "This project needs its own checkout of 'contracts'." },
+      stores: [{ id: "contracts", root: "/team/contracts" }], worksets: [], issues: [],
+    });
+  });
+
+  it.each([
+    [{ path: "/team/web", source: "nearest" }, { kind: "local", path: "/team/web" }],
+    [{ path: "/team/contracts", source: "declared", store_id: "contracts" },
+      { kind: "shared", path: "/team/contracts", store: "contracts" }],
+  ])("labels the resolved planning root %j", async (root, planning) => {
+    mockSuccessfulSpawn(JSON.stringify({ root, members: [], status: [] }));
+    mockSuccessfulSpawn('{"stores":[]}');
+    mockSuccessfulSpawn('{"worksets":[]}');
+    expect((await readOpenSpecLocations({ cwd: "/team/web" })).planning).toEqual(planning);
   });
 
   it("listChanges parses real `openspec list --json` output", async () => {
