@@ -2092,7 +2092,7 @@ function StandaloneApp() {
               )}
               {showOpenSpecLocations && (
                 <ModalLayer testId="openspec-locations-layer" onCancel={() => setShowOpenSpecLocations(false)}>
-                  <OpenSpecLocationsDialog cwd={cwd} request={apiFetch} onClose={() => setShowOpenSpecLocations(false)} />
+                  <OpenSpecLocationsDialog key={cwd} cwd={cwd} request={apiFetch} onClose={() => setShowOpenSpecLocations(false)} />
                 </ModalLayer>
               )}
               <div className="openspec-panel-body">

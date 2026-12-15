@@ -119,6 +119,7 @@ Both hosts also carry, beyond the views above:
   [link OpenSpec scenarios to GitHub checks](docs/how-to/link-scenarios-to-checks.md).
   [Import JUnit testcase evidence](docs/how-to/link-scenarios-to-tests.md) to review named test outcomes with their declared revision.
   [Review paths outside a declared change scope](docs/how-to/review-change-scope.md).
+- **OpenSpec Locations** - [check the current planning checkout](docs/how-to/check-the-openspec-planning-checkout.md) before applying or archiving a change with upstream OpenSpec.
 - **What waits on somebody** - every task marked human-only or delegated
   to a named agent, with the run offered where this build carries that
   agent. A panel of the Summary in the standalone app; a view of its own

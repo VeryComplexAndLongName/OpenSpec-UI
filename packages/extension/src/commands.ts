@@ -1400,13 +1400,21 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
       if (!cwd) { warnNoWorkspace(); return; }
       const locations = await readOpenSpecLocations({ cwd });
       const selection = await vscode.window.showQuickPick([
-        { label: "Show registered stores and saved worksets", store: undefined },
+        { label: "Show planning checkout, stores and worksets", store: undefined },
         ...locations.stores.map((store) => ({ label: store.id, description: store.root, store: store.id })),
       ], { placeHolder: "OpenSpec Stores and Worksets" });
       if (selection === undefined) return;
       const plain = (text: string) => text.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ");
       if (selection.store === undefined) {
-        const lines = ["# OpenSpec Stores and Worksets", "", ...locations.issues, "", "## Registered stores", "",
+        const planning = locations.planning;
+        const target = planning.kind === "unavailable" ? [`    ${plain(planning.message)}`]
+          : [
+              planning.kind === "local" ? "Local OpenSpec project"
+                : `${planning.kind === "dedicated" ? "Dedicated" : "Shared"} Store checkout`,
+              `    ${plain(planning.kind === "local" ? planning.path : `${planning.store} (${planning.path})`)}`,
+            ];
+        const lines = ["# OpenSpec Stores and Worksets", "", "## Current planning checkout", "", ...target,
+          "", ...locations.issues, "", "## Registered stores", "",
           ...(locations.stores.length ? locations.stores.map((store) => `    ${plain(store.id)} — ${plain(store.root)}`) : ["No registered stores to display."]),
           "", "## Saved worksets", "",
           ...(locations.worksets.length ? locations.worksets.flatMap((workset) => [
