@@ -9,3 +9,7 @@ Set one exact OpenSpec version in the quality workflow environment. Use the exis
 ## Rollback
 
 Revert the workflow pin if the new version causes a regression. The change does not edit project configuration, install skills, migrate data, or depend on the 2.4-only store and preset settings.
+
+## Verification
+
+Gitea Quality run 14548 passed on the reviewed implementation head. The targeted checks and test coverage are recorded in tasks.md.
