@@ -47,6 +47,23 @@ test('only the two pilot checks can move to the short runner', () => {
     assert.throws(() => checkWorkflow(YAML.stringify(changed)), new RegExp(`Internal quality job ${id} must use`, 'u'));
   }
 });
+test('all upstream OpenSpec consumers use the workflow version pin', () => {
+  const YAML = createRequire(import.meta.url)('yaml');
+  const workflow = YAML.parse(readFileSync('.gitea/workflows/quality.yml', 'utf8'));
+  assert.match(workflow.env.OPENSPEC_VERSION, /^\d+\.\d+\.\d+$/u);
+  const consumers = Object.entries(workflow.jobs).filter(([, job]) =>
+    job.steps.some((step) => step.run?.includes('@fission-ai/openspec@')));
+  assert.deepEqual(consumers.map(([id]) => id).sort(), [
+    'browser-e2e', 'extension-integration', 'openspec-validate',
+  ]);
+  for (const [id, job] of consumers) {
+    const scripts = job.steps.flatMap((step) => step.run?.split('\n') ?? []);
+    const installs = scripts.filter((line) => line.includes('@fission-ai/openspec@'));
+    assert.deepEqual(installs.map((line) => line.trim()), [
+      'npm install --global "@fission-ai/openspec@${OPENSPEC_VERSION}"',
+    ], id);
+  }
+});
 test('runner refuses privileged execution, Docker socket mounts and unbounded jobs', () => {
   const source = readFileSync('.gitea/runner/config.yaml', 'utf8');
   checkRunner(source);
