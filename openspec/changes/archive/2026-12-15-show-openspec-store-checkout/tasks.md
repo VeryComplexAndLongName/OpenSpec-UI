@@ -10,3 +10,5 @@
 - [x] 2.2 Smoke-test the parser with real OpenSpec 2.4.1 shared, unbound, bound and moved Store checkouts in an isolated CLI registry. Strict change validation, affected project typechecks and changed-file ESLint passed. The optional lifecycle example resolved to the suggest action at the archive-completed hook.
 
 Complete verification runs in Gitea Quality on the pull request.
+
+Gitea Quality [run 14560](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/14560) passed on implementation head `f15b6fd6c9956994290ec1ce3022f4ac8fd61906`.
