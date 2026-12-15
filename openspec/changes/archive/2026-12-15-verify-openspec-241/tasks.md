@@ -5,3 +5,5 @@
 - [x] 1.3 Run `node --test scripts/gitea-ci.test.mjs`, including the version-pin contract for all three jobs.
 
 Complete verification runs in Gitea Quality on the pull request.
+
+Gitea Quality [run 14548](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/14548) passed on implementation head `97ab6be2ebf2694fe9656de6be8f8214cf9174b0`.
