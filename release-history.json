@@ -7585,6 +7585,57 @@
         }
       ],
       "tag": "openspec-ui-cli@0.36.0"
+    },
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "package": "openspec-ui-vscode",
+      "public": true,
+      "version": "0.114.0",
+      "released_at": "2026-12-15T12:56:04Z",
+      "prerelease": false,
+      "summary": "OpenSpec Workbench inside VS Code.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.114.0"
+      },
+      "artifacts": [
+        {
+          "kind": "vsix",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.114.0/openspec-ui-vscode-0.114.0.vsix",
+          "size_bytes": 11612401,
+          "sha256": "83c1c8b2f6f84ba988d8ff6febb808cb5ab1848122718cd7129009ce93986993"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "- OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding."
+        }
+      ],
+      "tag": "openspec-ui-vscode@0.114.0"
+    },
+    {
+      "id": "standalone-app",
+      "name": "Standalone App",
+      "package": "@openspec-ui/server",
+      "public": true,
+      "version": "1.70.0",
+      "released_at": "2026-12-15T12:48:57.653Z",
+      "prerelease": false,
+      "summary": "Local web application, no editor required.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
+      },
+      "artifacts": [],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "- OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding."
+        }
+      ]
     }
   ]
 }

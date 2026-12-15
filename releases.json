@@ -1,54 +1,46 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T09:52:10.216Z",
+  "generated_at": "2026-12-15T12:48:57.653Z",
   "repository": "VeryComplexAndLongName/OpenSpec-UI",
-  "commit": "41ff3c8727bcc7bfb3a35543928752a8bdb8d0c9",
+  "commit": "b8dd4e037726eb6a57753456ff1b7b3a5c34510b",
   "products": [
     {
       "id": "vscode-extension",
       "name": "VS Code Extension",
       "package": "openspec-ui-vscode",
       "public": true,
-      "version": "0.113.0",
-      "released_at": "2026-12-06T08:32:50Z",
+      "version": "0.114.0",
+      "released_at": "2026-12-15T12:56:04Z",
       "prerelease": false,
       "summary": "OpenSpec Workbench inside VS Code.",
       "links": {
         "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
         "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
-        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.113.0"
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.114.0"
       },
       "artifacts": [
         {
           "kind": "vsix",
-          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.113.0/openspec-ui-vscode-0.113.0.vsix",
-          "size_bytes": 11610781,
-          "sha256": "8e1071d7472e90e7fdf4b24a52a110969c1f648086c38079861cdf022c076351"
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.114.0/openspec-ui-vscode-0.114.0.vsix",
+          "size_bytes": 11612401,
+          "sha256": "83c1c8b2f6f84ba988d8ff6febb808cb5ab1848122718cd7129009ce93986993"
         }
       ],
       "changes": [
         {
           "kind": "minor",
-          "summary": "Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft."
-        },
-        {
-          "kind": "minor",
-          "summary": "- See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence. - Practice linking a testcase and copying a summary in the PR Review example. - Open requirement history from Specs to find active proposals, archived changes and linked scenarios."
-        },
-        {
-          "kind": "minor",
-          "summary": "- Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks. - Compare two local release tags by requirement and copy a report with available archive notes and test associations."
+          "summary": "- OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding."
         }
       ],
-      "tag": "openspec-ui-vscode@0.113.0"
+      "tag": "openspec-ui-vscode@0.114.0"
     },
     {
       "id": "standalone-app",
       "name": "Standalone App",
       "package": "@openspec-ui/server",
       "public": true,
-      "version": "1.69.0",
-      "released_at": "2026-12-06T07:55:51.727Z",
+      "version": "1.70.0",
+      "released_at": "2026-12-15T12:48:57.653Z",
       "prerelease": false,
       "summary": "Local web application, no editor required.",
       "links": {
@@ -59,15 +51,7 @@
       "changes": [
         {
           "kind": "minor",
-          "summary": "Choose **Try PR Review** to practice following verification evidence through a sample pull request. After copying the summary, optionally open an editable feedback draft."
-        },
-        {
-          "kind": "minor",
-          "summary": "- See merge blockers and compare baseline and current JUnit results in PR Review, with the commits and affected scenarios beside the evidence. - Practice linking a testcase and copying a summary in the PR Review example. - Open requirement history from Specs to find active proposals, archived changes and linked scenarios."
-        },
-        {
-          "kind": "minor",
-          "summary": "- Open a public GitHub PR link in Workbench to read the committed file comparison, OpenSpec changes and observed checks. - Compare two local release tags by requirement and copy a report with available archive notes and test associations."
+          "summary": "- OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding."
         }
       ]
     },
