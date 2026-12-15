@@ -1,0 +1,6 @@
+## 1. Gitea quality workflow
+
+- [x] 1.1 Pin OpenSpec 2.4.1 once and use that pin in each of the three existing installation steps.
+- [x] 1.2 Verify the workflow diff preserves all three consumers and validate this change with OpenSpec 2.4.1.
+
+Complete verification runs in Gitea Quality on the pull request.
