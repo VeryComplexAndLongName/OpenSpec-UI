@@ -72,3 +72,18 @@ Commit messages must be written in English only.
 All code comments, descriptions, and markdown files in this repository must
 be written in English only. Do not add Russian text to any description,
 docstring, comment, or `.md` file.
+
+## Codex review
+
+The project owner delegates review of current and future changes to Codex.
+Check the diff against the current target branch, verify the relevant checks
+and record the findings and decision in the PR as a Codex review. Do not ask
+the owner for routine review or merge confirmation. Never report an agent
+review as a human review. Respect CI, branch protections, separate approval
+requirements and any later instructions.
+
+When using OpenSpec Workbench, select Codex for review and set
+`reviewGate.mode` to `agent-sufficient` in the individual change's
+`openspec/changes/<id>/harness.json`. Preserve the other settings. The
+global configuration only accepts `human-required`. If a protected branch
+requires a human reviewer, report that specific blocker.
