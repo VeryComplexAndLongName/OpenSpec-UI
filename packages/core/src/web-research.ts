@@ -1,9 +1,10 @@
+/// <reference path="./mixmark-domino.d.ts" />
 /// <reference path="./turndown-plugin-gfm.d.ts" />
 
 import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import * as cheerio from "cheerio";
+import { createDocument } from "@mixmark-io/domino";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import { Agent } from "undici";
@@ -342,20 +343,21 @@ function gfmTable(rows: readonly { header: boolean; cells: readonly { text: stri
 }
 
 function toMarkdown(html: string): { markdown: string; markdownTruncated?: true; title?: string; description?: string; publishedAt?: string; language?: string } {
-    const $ = cheerio.load(html);
-    const title = asText($("meta[property='og:title']").attr("content")) ?? asText($("title").first().text());
-    const description = asText($("meta[name='description']").attr("content"))
-        ?? asText($("meta[property='og:description']").attr("content"));
+    const document = createDocument(html);
+    const meta = (selector: string) => asText(document.querySelector(selector)?.getAttribute("content"));
+    const title = meta("meta[property='og:title']") ?? asText(document.querySelector("title")?.textContent);
+    const description = meta("meta[name='description']") ?? meta("meta[property='og:description']");
     const publishedAt = normalizedDate(
-        asText($("meta[property='article:published_time']").attr("content"))
-        ?? asText($("meta[name='datePublished']").attr("content"))
-        ?? asText($("time[datetime]").first().attr("datetime")),
+        meta("meta[property='article:published_time']")
+        ?? meta("meta[name='datePublished']")
+        ?? asText(document.querySelector("time[datetime]")?.getAttribute("datetime")),
     );
-    const language = asText($("html").attr("lang"));
-    $("script, style, noscript, template, svg, canvas, nav, header, footer, aside, form, iframe, button, [aria-hidden='true']").remove();
-    const article = $("article").first();
-    const main = $("main").first();
-    const content = article.length > 0 ? article : main.length > 0 ? main : $("body");
+    const language = asText(document.documentElement.getAttribute("lang"));
+    const ignored = "script, style, noscript, template, svg, canvas, nav, header, footer, aside, form, iframe, button, [aria-hidden='true']";
+    for (const element of Array.from(document.querySelectorAll(ignored))) {
+        element.parentNode?.removeChild(element);
+    }
+    const content = document.querySelector("article") ?? document.querySelector("main") ?? document.body;
     const converter = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" });
     converter.use(gfm);
 
@@ -368,38 +370,47 @@ function toMarkdown(html: string): { markdown: string; markdownTruncated?: true;
         return text.length <= MAX_TABLE_CELL_CHARS ? text : `${text.slice(0, MAX_TABLE_CELL_CHARS)}...`;
     };
     const span = (value: string | undefined): number => Math.min(MAX_TABLE_SPAN, Math.max(1, Number.parseInt(value ?? "1", 10) || 1));
-    content.find("table").filter((_, table) => $(table).parents("table").length === 0).each((_, table) => {
-        const $table = $(table);
-        const rows = $table.find("tr").filter((_, row) => $(row).closest("table").is(table)).toArray().map((row) => {
-            const cells = $(row).children("th, td").toArray();
-            return {
-                header: cells.length > 0 && cells.every((cell) => cell.tagName.toLowerCase() === "th"),
-                cells: cells.map((cell) => {
-                    const $cell = $(cell);
-                    $cell.find("table").each((__, nested) => {
-                        $(nested).replaceWith(` ${$(nested).text().replace(/\s+/gu, " ").trim()} `);
-                    });
-                    const markup = $cell.html() ?? "";
-                    return { markup, text: inlineText(markup), rowspan: span($cell.attr("rowspan")), colspan: span($cell.attr("colspan")) };
-                }),
-            };
-        });
-        const caption = asText($table.children("caption").first().text().replace(/\s+/gu, " "));
-        const markdown = gfmTable(rows, caption);
+    for (const table of Array.from(content.querySelectorAll("table"))) {
+        if (table.parentElement?.closest("table")) continue;
+        const rows = Array.from(table.querySelectorAll("tr"))
+            .filter((row) => row.closest("table") === table)
+            .map((row) => {
+                const cells = Array.from(row.children).filter((cell) => cell.matches("th, td"));
+                return {
+                    header: cells.length > 0 && cells.every((cell) => cell.localName === "th"),
+                    cells: cells.map((cell) => {
+                        for (const nested of Array.from(cell.querySelectorAll("table"))) {
+                            const text = nested.textContent?.replace(/\s+/gu, " ").trim() ?? "";
+                            nested.parentNode?.replaceChild(document.createTextNode(` ${text} `), nested);
+                        }
+                        const markup = cell.innerHTML;
+                        return {
+                            markup, text: inlineText(markup),
+                            rowspan: span(cell.getAttribute("rowspan") ?? undefined),
+                            colspan: span(cell.getAttribute("colspan") ?? undefined),
+                        };
+                    }),
+                };
+            });
+        const caption = Array.from(table.children).find((child) => child.localName === "caption");
+        const markdown = gfmTable(rows, asText(caption?.textContent?.replace(/\s+/gu, " ")));
+        const replacement = document.createElement("div");
         if (markdown === undefined) {
             // Layout: its cells, in order, as ordinary content.
-            $table.replaceWith(rows.flatMap((row) => row.cells.map((cell) => `<div>${cell.markup}</div>`)).join(""));
-            return;
+            replacement.innerHTML = rows.flatMap((row) => row.cells.map((cell) => `<div>${cell.markup}</div>`)).join("");
+        } else {
+            replacement.setAttribute("data-research-table", String(tables.length));
+            replacement.textContent = "table";
+            tables.push(markdown);
         }
-        $table.replaceWith(`<div data-research-table="${tables.length}">table</div>`);
-        tables.push(markdown);
-    });
+        table.parentNode?.replaceChild(replacement, table);
+    }
     converter.addRule("researchTable", {
         filter: (node) => node.nodeName === "DIV" && node.getAttribute("data-research-table") !== null,
         replacement: (_content, node) => `\n\n${tables[Number((node as HTMLElement).getAttribute("data-research-table"))] ?? ""}\n\n`,
     });
 
-    const htmlContent = $.html(content) ?? "";
+    const htmlContent = content.outerHTML;
     const full = converter.turndown(htmlContent).trim();
     const markdown = bounded(full, MAX_PAGE_MARKDOWN_CHARS);
     return {

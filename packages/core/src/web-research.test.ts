@@ -162,6 +162,19 @@ describe("web research", () => {
         expect(artifact.markdown).not.toMatch(/<table|wikitable|mwIA|rowspan|colspan/u);
     });
 
+    it("keeps nested table text in the outer cell and removes hidden content", async () => {
+        const html = `<article><p aria-hidden="true">Hidden details</p>
+          <table><tr><th>Label</th><th>Value</th></tr>
+          <tr><td>Outer</td><td><table><tr><td>Inner &amp; &lt;literal&gt;</td></tr></table></td></tr></table>
+          </article>`;
+        const artifact = await fetchWebpage("https://example.com/nested", {
+            fetch: vi.fn<FetchLike>().mockResolvedValue(response(html)),
+            lookupHost: publicLookup,
+        });
+        expect(artifact.markdown).toContain("| Outer | Inner & <literal> |");
+        expect(artifact.markdown).not.toMatch(/Hidden details|<table/u);
+    });
+
     it("reads a table without header cells by its first row, and a one-column table as text", async () => {
         const html = `<html><body><main>
           <table><tr><td>Planet</td><td>Moons</td></tr><tr><td>Mars</td><td>2</td></tr></table>
