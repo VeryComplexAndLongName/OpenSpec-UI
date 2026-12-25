@@ -44,3 +44,7 @@ Follow semver per package:
 
 If a user-visible behavior change ships, bump the affected package version in the same change.
 If a release UI shows an aggregate delivery version, also surface the relevant package version, especially `core`.
+
+## Codex review
+
+Follow the delegated review policy in [AGENTS.md](../AGENTS.md).
