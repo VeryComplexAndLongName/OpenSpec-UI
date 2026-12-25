@@ -25,3 +25,7 @@ Agent instructions and, where applicable, the default review agent. No runtime, 
 ## Changelog
 
 No public delivery changes. This policy applies only to development of this repository.
+
+## Verification
+
+Gitea run 17705 for PR #55 passed, including packages/server/src/scheduled-runs-contract.test.ts (four HTTP contract tests). No protocol changes. See [task evidence](tasks.md). No unresolved risks were identified in the checked scope.
