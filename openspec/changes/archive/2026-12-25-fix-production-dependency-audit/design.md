@@ -19,3 +19,7 @@ Use Domino directly with fixed selectors and DOM operations. Reject a Cheerio up
 ## Risks / Trade-offs
 
 DOM implementations can interpret malformed HTML differently. Check metadata, content selection, nested tables and script removal with local fixtures. The document is parsed without executing scripts or loading resources.
+
+## Verification
+
+Gitea run 17699 for PR #56 passed, including packages/server/src/scheduled-runs-contract.test.ts (four HTTP contract tests). No protocol changes. See [task evidence](tasks.md). No unresolved risks were identified in the checked scope.
