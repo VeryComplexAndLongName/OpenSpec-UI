@@ -1,7 +1,7 @@
 # web-research Specification
 
 ## Purpose
-TBD - created by archiving change local-llm-web-research-tools. Update Purpose after archive.
+Define bounded, untrusted web research and the extraction of HTML into Markdown.
 
 ## Requirements
 
@@ -93,3 +93,12 @@ time. SearXNG results do not exempt a URL from this policy.
 - **WHEN** `fetch_webpage` is called with a `file:` URL, URL credentials,
   localhost, or a private IP address
 - **THEN** the tool refuses it without making a request
+
+### Requirement: Production HTML parsing
+
+Web research SHALL parse HTML without executing page code or loading embedded resources. Its production delivery SHALL exclude the vulnerable Cheerio parser chain.
+
+#### Scenario: HTML includes hidden content and nested tables
+
+- **WHEN** a fetched article contains hidden content and a table nested in a cell
+- **THEN** the hidden content is omitted and the nested table contributes only text to the outer Markdown table
