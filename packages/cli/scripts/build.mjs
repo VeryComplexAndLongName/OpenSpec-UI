@@ -26,7 +26,7 @@ await build({
   target: "node22",
   external: [
     "@agentclientprotocol/sdk",
-    "cheerio",
+    "@mixmark-io/domino",
     "cross-spawn",
     "simple-git",
     "turndown",
