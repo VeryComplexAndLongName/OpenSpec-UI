@@ -21,3 +21,5 @@
 ## Evidence
 
 Node 24.21.0 and npm 10.9.0. Production audit returned zero findings. All 19 web research tests passed, including nested table and hidden content coverage. Core type checking, scoped ESLint and changeset validation passed. The CLI production tarball opened the local Workbench and passed the HTTP and WebSocket authentication checks. Gitea runs the full suites.
+
+The local dependency review used scripts/review-dependency-diff.mjs with the main lockfile, the updated lockfile and the full npm audit report. It returned unknown=false and no findings. The first Gitea run failed before this check started while fetching setup-node.
