@@ -15,3 +15,7 @@ Use the repository's instruction entry point and the per-change Workbench settin
 ## Risks / Trade-offs
 
 A protected branch can still require a human. Report that specific blocker. Avoid overwriting other settings or existing changes.
+
+## Verification
+
+Gitea run 17705 for PR #55 passed, including packages/server/src/scheduled-runs-contract.test.ts (four HTTP contract tests). No protocol changes. See [task evidence](tasks.md). No unresolved risks were identified in the checked scope.

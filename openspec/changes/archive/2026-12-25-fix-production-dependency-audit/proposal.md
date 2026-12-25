@@ -27,3 +27,7 @@ Core, the CLI bundle and the two Workbench hosts. No protocol or settings change
 Affected deliveries: openspec-ui-vscode, @openspec-ui/server and @openspec-ui/cli.
 
 - Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables.
+
+## Verification
+
+Gitea run 17699 for PR #56 passed, including packages/server/src/scheduled-runs-contract.test.ts (four HTTP contract tests). No protocol changes. See [task evidence](tasks.md). No unresolved risks were identified in the checked scope.
