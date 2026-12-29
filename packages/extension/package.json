@@ -470,7 +470,7 @@
       },
       {
         "command": "openspec-ui.showChangeBrief",
-        "title": "Show Change Brief",
+        "title": "Show Change Brief...",
         "icon": "$(file-code)",
         "category": "OpenSpec Workbench"
       },

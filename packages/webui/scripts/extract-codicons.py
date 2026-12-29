@@ -24,6 +24,7 @@ NAMES = [
     "play", "comment", "debug-stop", "checklist", "diff", "git-pull-request", "history", "type-hierarchy-super",
     "credit-card", "graph", "info", "lightbulb", "folder-opened", "files", "git-commit", "gear", "link",
     "milestone", "debug-disconnect", "archive", "debug-reverse-continue", "trash", "diff-modified", "warning",
+    "file-code", "inspect",
 ]
 
 

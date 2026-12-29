@@ -83,7 +83,7 @@ export const CHANGE_ACTIONS: readonly ChangeAction[] = [
   action("showDiff", "Show Diff", "diff", false),
   action("showPrReview", "Show PR Review", "git-pull-request", false),
   action("showSpecOverlaps", "Show Spec Overlaps", "warning", false),
-  action("showChangeBrief", "Show Change Brief", "file-code", false),
+  action("showChangeBrief", "Show Change Brief...", "file-code", false),
   action("findSpecDrift", "Find Spec Drift...", "inspect", false),
   action("showArchivePreview", "Show Archive Preview", "diff-modified", false),
   action("showTimeline", "Show Timeline", "history", false),
