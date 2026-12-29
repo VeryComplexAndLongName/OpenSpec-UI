@@ -1,5 +1,15 @@
 # @openspec-ui/cli
 
+## 0.37.0
+
+### Minor Changes
+
+- 4a6d7d5: Pipeline shows missing scenario links and JUnit results after Apply. Expand the report to copy follow-up tasks and distinguish historical results from observations on the current commit.
+
+### Patch Changes
+
+- 223c41d: Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables.
+
 ## 0.36.0
 
 ### Minor Changes

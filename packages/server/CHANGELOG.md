@@ -1,5 +1,17 @@
 # @openspec-ui/server
 
+## 1.71.0
+
+### Minor Changes
+
+- 4a6d7d5: Pipeline shows missing scenario links and JUnit results after Apply. Expand the report to copy follow-up tasks and distinguish historical results from observations on the current commit.
+- 2dccb29: Save an offline HTML brief from the change actions. It includes the working proposal, design, spec deltas and unanswered operator questions for review outside the repository.
+  - Find candidate requirements for manual edits using a local diff or a commit. Inspect the file and line evidence before deciding whether the specification needs an update.
+
+### Patch Changes
+
+- 223c41d: Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables.
+
 ## 1.70.0
 
 ### Minor Changes
