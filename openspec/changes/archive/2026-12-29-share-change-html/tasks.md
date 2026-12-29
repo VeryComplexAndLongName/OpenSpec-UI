@@ -6,3 +6,5 @@
 - [x] 1.4 Document both actions in docs/how-to/review-change-scope.md. Run targeted ESLint and TypeScript in core, webui, server and extension.
 - [x] 1.5 Check the proposal Changelog against the Changesets entry for openspec-ui-vscode, @openspec-ui/server. Verify release note parsing with the targeted manifest tests.
 - [x] 1.6 Validate this change with OpenSpec strict mode.
+
+Gitea Quality [run 19058](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19058) passed on implementation head `9d02a99247821642abee5e7c9f806e6889a6f7b2`.
