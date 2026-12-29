@@ -7,3 +7,5 @@
 - [x] 1.5 Validate this change with OpenSpec strict mode.
 
 The archive records the successful Gitea Quality run and its exact implementation head.
+
+Gitea Quality [run 18996](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/18996) passed on implementation head `d525adf5ee3b018530b4b4c75250ef63933b7361`.
