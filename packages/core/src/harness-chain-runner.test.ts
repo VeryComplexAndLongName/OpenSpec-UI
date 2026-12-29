@@ -1278,6 +1278,9 @@ describe("HarnessChainRunner — an implementing run that ticked nothing (a-done
     await writeTasks(root, 1, 0);
     const declaration = "openspec/changes/demo/change-scope.json";
     await writeFile(path.join(root, declaration), '{"paths":["src/"]}');
+    const delta = path.join(root, "openspec/changes/demo/specs/auth");
+    await mkdir(delta, { recursive: true });
+    await writeFile(path.join(delta, "spec.md"), "## ADDED Requirements\n### Requirement: Session\n#### Scenario: Expired session\n");
     await writeFile(path.join(root, "preexisting.txt"), "initial");
     const options = await gitIsolationOptions();
     const git = simpleGit(root, { ...options, config: [...options.config, "user.name=Fixture", "user.email=fixture@example.test"] });
@@ -1298,6 +1301,13 @@ describe("HarnessChainRunner — an implementing run that ticked nothing (a-done
     const verify = events.findIndex((e) => e.kind === "stageStarted" && e.stage === "verify");
     expect(report).toBeGreaterThanOrEqual(0);
     expect(report).toBeLessThan(verify);
+    const evidence = events.findIndex((e) => e.kind === "progress" && e.applyScenarios !== undefined);
+    expect(evidence).toBeGreaterThan(report);
+    expect(evidence).toBeLessThan(verify);
+    expect(events[evidence]).toMatchObject({
+      message: expect.stringContaining("1 unlinked"),
+      applyScenarios: expect.stringContaining("Expired session"),
+    });
     expect(events[report]).toMatchObject({
       message: expect.stringContaining('1 observed path(s) outside declared scope ("unplanned.txt")'),
     });

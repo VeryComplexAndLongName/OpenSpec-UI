@@ -484,7 +484,8 @@ export function collapseStreamEvents(events: Event[]): Event[] {
       continue;
     }
 
-    if (event.kind === "progress" && previous?.kind === "progress") {
+    if (event.kind === "progress" && previous?.kind === "progress"
+        && event.applyScenarios === undefined && previous.applyScenarios === undefined) {
       previous.message += previous.message.endsWith("\n") ? event.message : `\n${event.message}`;
       continue;
     }

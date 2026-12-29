@@ -31,6 +31,28 @@ const cwd = "/repo";
 const changeDir = "/repo/openspec/changes/demo";
 
 describe("HarnessChainPanel", () => {
+  it("keeps the Apply follow-up separate from adjacent progress and copies only its tasks", async () => {
+    const { transport, emit } = createFakeTransport();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      render(<HarnessChainPanel transport={transport} cwd={cwd} changeDir={changeDir} generateRunId={() => "chain-1"} />);
+      fireEvent.click(screen.getByTestId("start-chain-button"));
+      const progress = { kind: "progress" as const, runId: "chain-1", timestamp: "t" };
+      emit({ ...progress, message: "Scope" });
+      emit({ ...progress, message: "1 unlinked", applyScenarios: "- [ ] Expired session" });
+      emit({ ...progress, message: "Verify" });
+      fireEvent.click(screen.getByText("Scenario follow-up"));
+      fireEvent.click(screen.getByRole("button", { name: "Copy scenario tasks" }));
+      expect(await screen.findByText("Copied")).toBeVisible();
+      expect(writeText).toHaveBeenCalledWith("- [ ] Expired session");
+    } finally {
+      if (previous) Object.defineProperty(navigator, "clipboard", previous);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("sends a chain command with a generated runId on start", () => {
     const { transport, send } = createFakeTransport();
     render(<HarnessChainPanel transport={transport} cwd={cwd} changeDir={changeDir} generateRunId={() => "chain-1"} />);

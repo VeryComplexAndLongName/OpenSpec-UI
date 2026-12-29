@@ -131,7 +131,7 @@ export async function importJUnit(root: string, change: string, input: unknown, 
   }
 }
 
-async function readJUnit(root: string, change: string, baseline = false): Promise<Snapshot | undefined> {
+export async function readJUnit(root: string, change: string, baseline = false): Promise<Snapshot | undefined> {
   const file = await evidencePath(root, change, false, baseline);
   const info = await lstat(file).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT") throw error;
@@ -142,8 +142,8 @@ async function readJUnit(root: string, change: string, baseline = false): Promis
   return snapshot.parse(JSON.parse(await readFile(file, "utf8")));
 }
 
-const scenarioKey = (one: ReviewScenario) => JSON.stringify([one.capability, one.requirement, one.scenario]);
-const testKey = (one: { classname: string; name: string }) => JSON.stringify([one.classname, one.name]);
+export const scenarioKey = (one: ReviewScenario) => JSON.stringify([one.capability, one.requirement, one.scenario]);
+export const testKey = (one: { classname: string; name: string }) => JSON.stringify([one.classname, one.name]);
 const snapshotId = (report: Snapshot) => createHash("sha256").update(JSON.stringify(report)).digest("hex");
 
 export function parseJUnitAssociations(mapping: string | undefined): Associations {
@@ -300,7 +300,7 @@ export function junitScenarioSummary(scenarios: ReviewScenario[], mapping: strin
   return lines;
 }
 
-function indexTests(tests: TestCase[]): Map<string, TestCase | null> {
+export function indexTests(tests: TestCase[]): Map<string, TestCase | null> {
   const result = new Map<string, TestCase | null>();
   for (const test of tests) {
     const key = testKey(test);
