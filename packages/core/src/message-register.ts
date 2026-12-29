@@ -561,6 +561,18 @@ export const MESSAGES = {
     why: "The implementing run did nothing while work of its own was open; verifying and archiving after it would spend runs on work that was not done.",
     todo: "Read the run's reply and the questions it asked, answer them, then start the change again.",
   },
+  "OSW-RUN-105": {
+    level: "info",
+    text: "Apply scenarios: {total} total, {passed} with all linked tests passing, {unlinked} unlinked, {unknown} unknown, {historical} historical, {nonPassing} non-passing. {revision}{unresolved}",
+    why: "Apply finished and the worktree scenarios were compared with the saved JUnit evidence.",
+    todo: "Open Scenario follow-up to see which links or test results need attention.",
+  },
+  "OSW-RUN-106": {
+    level: "warning",
+    text: "Apply scenarios unavailable: check the change deltas, scenario-tests.json and saved JUnit evidence.",
+    why: "The evidence could not be read safely or the scenario identities were ambiguous.",
+    todo: "Check the change files and import a fresh JUnit report in PR Review.",
+  },
   "OSW-RUN-201": {
     level: "error",
     text: "budget exceeded: recorded cost ${spent} for this change has reached the configured ceiling (${ceiling}) — stopping before the next stage, not because a stage failed",

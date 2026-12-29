@@ -69,6 +69,8 @@ const GIVEN = [
   "OSW-RUN-102",
   "OSW-RUN-103",
   "OSW-RUN-104",
+  "OSW-RUN-105",
+  "OSW-RUN-106",
   "OSW-RUN-201",
   "OSW-RUN-202",
   "OSW-RUN-203",

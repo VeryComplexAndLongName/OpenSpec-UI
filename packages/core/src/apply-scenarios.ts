@@ -2,9 +2,11 @@ import { changeDocuments } from "./change-documents.js";
 import { openGit } from "./git-client.js";
 import { indexTests, parseJUnitAssociations, readJUnit, scenarioKey, testKey } from "./junit-evidence.js";
 import { scenarioEvidence, type ReviewScenario } from "./scenario-evidence.js";
+import { say } from "./message-register.js";
 
 type Report = Awaited<ReturnType<typeof readJUnit>>;
-const unavailable = { message: "Apply scenarios unavailable: check the change deltas, scenario-tests.json and saved JUnit evidence." };
+const warning = say("OSW-RUN-106");
+const unavailable = { message: warning.text, code: warning.code };
 
 function label(value: string) {
   return value.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").slice(0, 400);
@@ -50,13 +52,14 @@ export function summarizeApplyScenarios(scenarios: ReviewScenario[], mapping: st
   if (gaps > tasks.length) tasks.push(`Showing 50 of ${gaps} follow-ups. See PR Review for the rest.`);
   const revision = report ? `Tested commit ${report.testedCommit} (${report.ciSource ? "CI" : "user-declared"}). `
     + (historical ? "Historical: working tree changed or revision unconfirmed." : "Matches clean HEAD.") : "No JUnit report.";
-  const message = `Apply scenarios: ${scenarios.length} total, ${counts.passed} with all linked tests passing, `
-    + `${counts.unlinked} unlinked, ${counts.unknown} unknown, ${counts.historical} historical, ${counts.nonPassing} non-passing. `
-    + revision + (links.size ? ` ${links.size} unresolved mapping(s). Repair in PR Review.` : "");
-  return { message, applyScenarios: tasks.join("\n") };
+  const summary = say("OSW-RUN-105", {
+    total: scenarios.length, ...counts, revision,
+    unresolved: links.size ? ` ${links.size} unresolved mapping(s). Repair in PR Review.` : "",
+  });
+  return { message: summary.text, code: summary.code, applyScenarios: tasks.join("\n") };
 }
 
-export async function applyScenarioReport(root: string, change: string): Promise<{ message: string; applyScenarios?: string } | undefined> {
+export async function applyScenarioReport(root: string, change: string): Promise<{ message: string; code: string; applyScenarios?: string } | undefined> {
   try {
     const documents = await changeDocuments(root, change);
     const deltas = await documents.deltas();
@@ -77,7 +80,7 @@ export async function applyScenarioReport(root: string, change: string): Promise
     for (const { capability, text } of deltas) {
       if (!await matches(`specs/${capability}/spec.md`, text)) return summarizeApplyScenarios(scenarios, mapping, report);
     }
-    const dirty = await git.raw(["status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"]);
+    const dirty = await git.raw(["--no-optional-locks", "status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none"]);
     const clean = !dirty && head === await git.revparse(["HEAD"]);
     return summarizeApplyScenarios(scenarios, mapping, report, clean ? head : undefined);
   } catch {

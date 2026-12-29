@@ -421,6 +421,22 @@ Why: The implementing run did nothing while work of its own was open; verifying 
 
 What to do: Read the run's reply and the questions it asked, answer them, then start the change again.
 
+### OSW-RUN-105
+
+> info: Apply scenarios: {total} total, {passed} with all linked tests passing, {unlinked} unlinked, {unknown} unknown, {historical} historical, {nonPassing} non-passing. {revision}{unresolved}
+
+Why: Apply finished and the worktree scenarios were compared with the saved JUnit evidence.
+
+What to do: Open Scenario follow-up to see which links or test results need attention.
+
+### OSW-RUN-106
+
+> warning: Apply scenarios unavailable: check the change deltas, scenario-tests.json and saved JUnit evidence.
+
+Why: The evidence could not be read safely or the scenario identities were ambiguous.
+
+What to do: Check the change files and import a fresh JUnit report in PR Review.
+
 ### OSW-RUN-201
 
 > error: budget exceeded: recorded cost ${spent} for this change has reached the configured ceiling (${ceiling}) — stopping before the next stage, not because a stage failed
