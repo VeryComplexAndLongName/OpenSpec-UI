@@ -250,6 +250,8 @@ export interface StderrEvent extends BaseEvent {
 
 export interface ProgressEvent extends BaseEvent {
   kind: "progress";
+  /** Optional plain-text follow-up tasks for a completed Apply. */
+  applyScenarios?: string;
   /** Arbitrary human-readable progress message (not necessarily numeric —
    * specific agents report progress differently). */
   message: string;
@@ -527,7 +529,7 @@ export function isEvent(value: unknown): value is Event {
     case "stderr":
       return typeof v.chunk === "string";
     case "progress":
-      return typeof v.message === "string";
+      return typeof v.message === "string" && (v.applyScenarios === undefined || typeof v.applyScenarios === "string");
     case "completed":
       return v.summary === undefined || typeof v.summary === "string";
     case "failed":

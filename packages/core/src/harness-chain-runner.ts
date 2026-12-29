@@ -25,6 +25,7 @@ import { describeContextShare, formatTokenCount, readAcpContextGauge } from "./a
 import { readAcpStreamedText } from "./acp-streamed-text.js";
 import type { AdapterInvocation, AgentRunner } from "./agent-runner.js";
 import { applyScopeMessage, readApplyScope } from "./change-scope.js";
+import { applyScenarioReport } from "./apply-scenarios.js";
 import { captureCheckpoint, finalizeCheckpoint, type WorkbenchCheckpoint } from "./checkpoint.js";
 import {
   buildGhPrCreateInvocation,
@@ -1361,6 +1362,8 @@ export class HarnessChainRunner {
         if (scopeReport !== undefined) {
           yield { kind: "progress", runId, timestamp: nowIso(), message: scopeReport };
         }
+        const scenarios = await applyScenarioReport(cwd, changeName);
+        if (scenarios) yield { kind: "progress", runId, timestamp: nowIso(), ...scenarios };
         const tickedNothing = await describeApplyThatTickedNothing(tasksBeforeApply, context.changeDir, verifiedDelta);
         if (tickedNothing !== undefined) {
           yield { kind: "progress", runId, timestamp: nowIso(), message: tickedNothing.text, code: tickedNothing.code };

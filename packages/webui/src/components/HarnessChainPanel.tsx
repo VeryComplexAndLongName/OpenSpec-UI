@@ -27,6 +27,27 @@ import {
 import { FailureDiagnosisNote } from "./FailureDiagnosisNote.js";
 import { SendFeedback } from "./SendFeedback.js";
 import { UsageSummaryView } from "./UsageSummaryView.js";
+import { CopyIcon } from "./pipeline-icons.js";
+
+function ScenarioTasks({ tasks }: { tasks: string }) {
+  const [status, setStatus] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(tasks);
+      setStatus("Copied");
+    } catch {
+      setStatus("Select the text to copy manually.");
+    }
+  }
+  return <details>
+    <summary>Scenario follow-up</summary>
+    <button type="button" aria-label="Copy scenario tasks" title="Copy scenario tasks" onClick={() => void copy()}>
+      <CopyIcon />
+    </button>
+    <span role="status">{status}</span>
+    <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{tasks}</div>
+  </details>;
+}
 
 export interface HarnessChainPanelProps {
   transport: Transport;
@@ -204,6 +225,7 @@ export function HarnessChainPanel({ transport, cwd, changeDir, generateRunId = d
         {collapsedEvents.filter(isShownInEventLog).map((event, index) => (
           <li key={index} data-testid={`chain-event-${index}`} className={eventLogClass(event)}>
             {renderEventBody(event, index)}
+            {event.kind === "progress" && event.applyScenarios ? <ScenarioTasks tasks={event.applyScenarios} /> : null}
           </li>
         ))}
       </ul>

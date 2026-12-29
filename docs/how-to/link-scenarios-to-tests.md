@@ -48,6 +48,20 @@ The repair moves the previous testcase names and preserves other mappings.
 If the current scenario already links one of those tests, Workbench keeps one
 association. You can repair a mapping before importing a new report. Commit
 `scenario-tests.json` to make the repaired association visible in PR Review.
+
+## Check the gaps after Apply
+
+Open the Pipeline run log after Apply. For each added or modified scenario,
+the report checks the working copy's `scenario-tests.json` against the latest
+imported JUnit report. A scenario counts as passing only when every linked
+test has a unique passing result on clean HEAD. A user-declared commit is
+still a declaration. A dirty tree or a different commit makes results historical.
+
+Expand **Scenario follow-up** and use **Copy scenario tasks** to copy up to
+50 items. Link missing tests or repair renamed scenarios in PR Review.
+For unknown results, check the exact class and test name and import the
+report for the tested commit. A skipped test needs a run. A failed test needs
+investigation. The report is advisory and does not change the next stage.
 Test results still show the revision from the imported report.
 
 ## Import the results
