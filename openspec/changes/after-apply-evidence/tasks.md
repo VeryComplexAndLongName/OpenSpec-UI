@@ -4,4 +4,6 @@
 - [x] 1.2 Emit the advisory before Verify. Test harness-chain-runner.test.ts and the shared HarnessChainPanel.test.tsx, including copy and adjacent events. Regenerate docs/messages.md and test the registered progress and warning in message-register.test.ts.
 - [x] 1.3 Document the workflow in docs/how-to/link-scenarios-to-tests.md. Check the report locally in a browser. Run ESLint on changed sources and TypeScript on core, webui, server and extension.
 - [x] 1.4 Check the proposal Changelog against the Changesets entry for openspec-ui-vscode, @openspec-ui/server, @openspec-ui/cli. Verify release note parsing with the targeted manifest tests.
-- [ ] 1.5 Validate this change with OpenSpec strict mode and verify the exact head in Gitea CI.
+- [x] 1.5 Validate this change with OpenSpec strict mode.
+
+The archive records the successful Gitea Quality run and its exact implementation head.
