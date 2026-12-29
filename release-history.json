@@ -7636,6 +7636,108 @@
           "summary": "- OpenSpec Locations shows the planning path for this workspace and distinguishes dedicated Store checkouts from shared ones. It also shows when OpenSpec cannot resolve a required binding."
         }
       ]
+    },
+    {
+      "id": "vscode-extension",
+      "name": "VS Code Extension",
+      "package": "openspec-ui-vscode",
+      "public": true,
+      "version": "0.115.0",
+      "released_at": "2026-12-29T07:36:21Z",
+      "prerelease": false,
+      "summary": "OpenSpec Workbench inside VS Code.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/extension/README.md",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-vscode@0.115.0"
+      },
+      "artifacts": [
+        {
+          "kind": "vsix",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.115.0/openspec-ui-vscode-0.115.0.vsix",
+          "size_bytes": 10220696,
+          "sha256": "050b89de0bb50bcdf77836f97eb39c4f8073aba7549c661e6bf138a5d23353ec"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Pipeline shows missing scenario links and JUnit results after Apply. Expand the report to copy follow-up tasks and distinguish historical results from observations on the current commit."
+        },
+        {
+          "kind": "minor",
+          "summary": "Save an offline HTML brief from the change actions. It includes the working proposal, design, spec deltas and unanswered operator questions for review outside the repository. - Find candidate requirements for manual edits using a local diff or a commit. Inspect the file and line evidence before deciding whether the specification needs an update."
+        },
+        {
+          "kind": "patch",
+          "summary": "Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables."
+        }
+      ],
+      "tag": "openspec-ui-vscode@0.115.0"
+    },
+    {
+      "id": "standalone-app",
+      "name": "Standalone App",
+      "package": "@openspec-ui/server",
+      "public": true,
+      "version": "1.71.0",
+      "released_at": "2026-12-29T07:25:38.656Z",
+      "prerelease": false,
+      "summary": "Local web application, no editor required.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/server/README.md"
+      },
+      "artifacts": [],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Pipeline shows missing scenario links and JUnit results after Apply. Expand the report to copy follow-up tasks and distinguish historical results from observations on the current commit."
+        },
+        {
+          "kind": "minor",
+          "summary": "Save an offline HTML brief from the change actions. It includes the working proposal, design, spec deltas and unanswered operator questions for review outside the repository. - Find candidate requirements for manual edits using a local diff or a commit. Inspect the file and line evidence before deciding whether the specification needs an update."
+        },
+        {
+          "kind": "patch",
+          "summary": "Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables."
+        }
+      ]
+    },
+    {
+      "id": "ci-cli",
+      "name": "CLI",
+      "package": "@openspec-ui/cli",
+      "public": true,
+      "version": "0.37.0",
+      "released_at": "2026-12-29T07:36:15Z",
+      "prerelease": false,
+      "summary": "Run, validate and check OpenSpec changes from a terminal or CI.",
+      "links": {
+        "changelog": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/CHANGELOG.md",
+        "docs": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/blob/main/packages/cli/README.md",
+        "npm": "https://www.npmjs.com/package/@openspec-ui/cli",
+        "release": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/tag/openspec-ui-cli@0.37.0"
+      },
+      "artifacts": [
+        {
+          "kind": "npm-tarball",
+          "url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-cli@0.37.0/openspec-ui-cli-0.37.0.tgz",
+          "size_bytes": 2992305,
+          "sha256": "61def7bc4f6ac936bf807452768aa9f1919cde4d6fc36076bc3ac60b3d1aa0a8"
+        }
+      ],
+      "changes": [
+        {
+          "kind": "minor",
+          "summary": "Pipeline shows missing scenario links and JUnit results after Apply. Expand the report to copy follow-up tasks and distinguish historical results from observations on the current commit."
+        },
+        {
+          "kind": "patch",
+          "summary": "Web research now uses a different HTML parser to avoid vulnerable dependencies while retaining article text, metadata and Markdown tables."
+        }
+      ],
+      "tag": "openspec-ui-cli@0.37.0"
     }
   ]
 }

@@ -1,12 +1,42 @@
 {
   "schema_version": 1,
   "repository": "VeryComplexAndLongName/OpenSpec-UI",
-  "producer_commit": "db8486256d93541447034436099172b774501e6f",
+  "producer_commit": "41b8fa9740b98b2ff32913e6f7cef6007fe6f076",
   "worker_source": {
-    "payload": "eyJzY2hlbWFfdmVyc2lvbiI6MSwicHVycG9zZSI6Im1hcmtldHBsYWNlLXdvcmtlci1ydW50aW1lIiwicmVwb3NpdG9yeSI6InJvb3QvT3BlblNwZWMtV29ya2JlbmNoIiwicmVmIjoicmVmcy9oZWFkcy9tYWluIiwiY29tbWl0IjoiZGI4NDg2MjU2ZDkzNTQxNDQ3MDM0NDM2MDk5MTcyYjc3NDUwMWU2ZiIsInF1YWxpdHkiOnsiaWQiOjE5MDQ1LCJoZWFkX3NoYSI6ImRiODQ4NjI1NmQ5MzU0MTQ0NzAzNDQzNjA5OTE3MmI3NzQ1MDFlNmYiLCJldmVudCI6InB1c2giLCJjb25jbHVzaW9uIjoic3VjY2VzcyIsIndvcmtmbG93IjoicXVhbGl0eS55bWwifSwiZmlsZXMiOnsic2NyaXB0cy9wdWJsaWNhdGlvbi13b3JrZXIubWpzIjoiOTZhYzQwYzE5MzVmYzE1Y2M5YWZkZmI4NDc2MjRmYTY0YTM1YWVjNzQ2NGM1YjkyMDI3MDdmOWVhNjFhNGI3ZSIsInNjcmlwdHMvcHVibGljYXRpb24tcmVjZWlwdC5tanMiOiJhNjg3Y2Y2MTdmYjIxNmEzNjkyNTg4M2U4NDU4ZWM0NTUwMTQ2NjQ0OWVkZmM1NTdlYzFhNTE3MjQwNGNkZDViIiwic2NyaXB0cy9jaGVjay1tYXJrZXRwbGFjZS1lbnRyYS1hY2Nlc3MubWpzIjoiZWEzZjVkYmMzYmJmNGU2YjVlNjU2YzIxYjA2NmNkOTIwYzIwOWRhNzIzZDcxNDExMzI2MjY3MjVmZGFjOWIwNyIsIi5naXRlYS9yZWxlYXNlLXNpZ25pbmctcHVibGljLnBlbSI6ImEwODMxN2M1OTZiZjUyZjZhYzc4NTRiZDU5M2U0MTg4MTk0ZmJlODdlMTQzYzJhYjAwOTg5ODNlNjA3ZTg4OTAiLCJkZXBsb3kvcHVibGljYXRpb24vbWFya2V0cGxhY2Uuc2VydmljZSI6ImQzN2I3ZmQ5YTgxMTEyZDlmNjg1MzhjM2IyMTMzNWI1MmI0NzM3OGUxMjYzNzc1NTNlZDk4ZTUwOGI3YjM0MTIiLCJkZXBsb3kvcHVibGljYXRpb24vbWFya2V0cGxhY2UudGltZXIiOiIxYTMzYjEzMGIxYjYxZTJhZDE3MGQzN2FhMGZjY2FjMTU4MmFkOTg5MzNkZjYxNWUzMDVhNGNkMmI4NzdhNWMyIn19",
-    "signature": "VhF/CDbGwHZkvrmV4fjP/g7zGZ3ZRyv/QqOefdMIi4fLTA/aiut8GVy4b7H4zCP6M+BpXOob4APxhnT/ZeixAg=="
+    "payload": "eyJzY2hlbWFfdmVyc2lvbiI6MSwicHVycG9zZSI6Im1hcmtldHBsYWNlLXdvcmtlci1ydW50aW1lIiwicmVwb3NpdG9yeSI6InJvb3QvT3BlblNwZWMtV29ya2JlbmNoIiwicmVmIjoicmVmcy9oZWFkcy9tYWluIiwiY29tbWl0IjoiNDFiOGZhOTc0MGI5OGIyZmYzMjkxM2U2ZjdjZWY2MDA3ZmU2ZjA3NiIsInF1YWxpdHkiOnsiaWQiOjE5MTE5LCJoZWFkX3NoYSI6IjQxYjhmYTk3NDBiOThiMmZmMzI5MTNlNmY3Y2VmNjAwN2ZlNmYwNzYiLCJldmVudCI6InB1c2giLCJjb25jbHVzaW9uIjoic3VjY2VzcyIsIndvcmtmbG93IjoicXVhbGl0eS55bWwifSwiZmlsZXMiOnsic2NyaXB0cy9wdWJsaWNhdGlvbi13b3JrZXIubWpzIjoiOTZhYzQwYzE5MzVmYzE1Y2M5YWZkZmI4NDc2MjRmYTY0YTM1YWVjNzQ2NGM1YjkyMDI3MDdmOWVhNjFhNGI3ZSIsInNjcmlwdHMvcHVibGljYXRpb24tcmVjZWlwdC5tanMiOiJhNjg3Y2Y2MTdmYjIxNmEzNjkyNTg4M2U4NDU4ZWM0NTUwMTQ2NjQ0OWVkZmM1NTdlYzFhNTE3MjQwNGNkZDViIiwic2NyaXB0cy9jaGVjay1tYXJrZXRwbGFjZS1lbnRyYS1hY2Nlc3MubWpzIjoiZWEzZjVkYmMzYmJmNGU2YjVlNjU2YzIxYjA2NmNkOTIwYzIwOWRhNzIzZDcxNDExMzI2MjY3MjVmZGFjOWIwNyIsIi5naXRlYS9yZWxlYXNlLXNpZ25pbmctcHVibGljLnBlbSI6ImEwODMxN2M1OTZiZjUyZjZhYzc4NTRiZDU5M2U0MTg4MTk0ZmJlODdlMTQzYzJhYjAwOTg5ODNlNjA3ZTg4OTAiLCJkZXBsb3kvcHVibGljYXRpb24vbWFya2V0cGxhY2Uuc2VydmljZSI6ImQzN2I3ZmQ5YTgxMTEyZDlmNjg1MzhjM2IyMTMzNWI1MmI0NzM3OGUxMjYzNzc1NTNlZDk4ZTUwOGI3YjM0MTIiLCJkZXBsb3kvcHVibGljYXRpb24vbWFya2V0cGxhY2UudGltZXIiOiIxYTMzYjEzMGIxYjYxZTJhZDE3MGQzN2FhMGZjY2FjMTU4MmFkOTg5MzNkZjYxNWUzMDVhNGNkMmI4NzdhNWMyIn19",
+    "signature": "ydOzEOJT6aDf86IVWGL+U7U5lWN9C0ojVmQAN4lngCx7c61/0/2lsEIhwHSapsuidrdnEqibHq2M7na3Mb40Bg=="
   },
   "publications": [
+    {
+      "channel": "npm",
+      "version": "0.37.0",
+      "commit": "41b8fa9740b98b2ff32913e6f7cef6007fe6f076",
+      "tag": "openspec-ui-cli@0.37.0",
+      "filename": "openspec-ui-cli-0.37.0.tgz",
+      "artifact_url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-cli@0.37.0/openspec-ui-cli-0.37.0.tgz",
+      "sha256": "61def7bc4f6ac936bf807452768aa9f1919cde4d6fc36076bc3ac60b3d1aa0a8",
+      "receipt": {
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6MSwicmVwb3NpdG9yeSI6InJvb3QvT3BlblNwZWMtV29ya2JlbmNoIiwicmVmIjoicmVmcy9oZWFkcy9tYWluIiwiY2hhbm5lbCI6Im5wbSIsInZlcnNpb24iOiIwLjM3LjAiLCJjb21taXQiOiI0MWI4ZmE5NzQwYjk4YjJmZjMyOTEzZTZmN2NlZjYwMDdmZTZmMDc2IiwiYXJ0aWZhY3RfdXJsIjoiaHR0cHM6Ly9naXRodWIuY29tL1ZlcnlDb21wbGV4QW5kTG9uZ05hbWUvT3BlblNwZWMtVUkvcmVsZWFzZXMvZG93bmxvYWQvb3BlbnNwZWMtdWktY2xpQDAuMzcuMC9vcGVuc3BlYy11aS1jbGktMC4zNy4wLnRneiIsInNoYTI1NiI6IjYxZGVmN2JjNGY2YWM5MzZiZjgwNzQ1Mjc2OGFhOWYxOTE5Y2RlNGQ2ZmMzNjA3NmJjM2FjNjBiM2QxYWEwYTgiLCJxdWFsaXR5Ijp7ImlkIjoxOTExOSwiaGVhZF9zaGEiOiI0MWI4ZmE5NzQwYjk4YjJmZjMyOTEzZTZmN2NlZjYwMDdmZTZmMDc2IiwiZXZlbnQiOiJwdXNoIiwiY29uY2x1c2lvbiI6InN1Y2Nlc3MiLCJ3b3JrZmxvdyI6InF1YWxpdHkueW1sIn19",
+        "signature": "GXljTFiCqDKTtKbJNb+axlvWSHc0PyYNgjxiWni2FYcIYTNYFV5RGx5vPjnoRvl/zyPdV0L8ff3yrzghPTY5AQ=="
+      },
+      "released_at": "2026-12-29T07:36:15Z",
+      "size_bytes": 2992305
+    },
+    {
+      "channel": "marketplace",
+      "version": "0.115.0",
+      "commit": "41b8fa9740b98b2ff32913e6f7cef6007fe6f076",
+      "tag": "openspec-ui-vscode@0.115.0",
+      "filename": "openspec-ui-vscode-0.115.0.vsix",
+      "artifact_url": "https://github.com/VeryComplexAndLongName/OpenSpec-UI/releases/download/openspec-ui-vscode@0.115.0/openspec-ui-vscode-0.115.0.vsix",
+      "sha256": "050b89de0bb50bcdf77836f97eb39c4f8073aba7549c661e6bf138a5d23353ec",
+      "receipt": {
+        "payload": "eyJzY2hlbWFfdmVyc2lvbiI6MSwicmVwb3NpdG9yeSI6InJvb3QvT3BlblNwZWMtV29ya2JlbmNoIiwicmVmIjoicmVmcy9oZWFkcy9tYWluIiwiY2hhbm5lbCI6Im1hcmtldHBsYWNlIiwidmVyc2lvbiI6IjAuMTE1LjAiLCJjb21taXQiOiI0MWI4ZmE5NzQwYjk4YjJmZjMyOTEzZTZmN2NlZjYwMDdmZTZmMDc2IiwiYXJ0aWZhY3RfdXJsIjoiaHR0cHM6Ly9naXRodWIuY29tL1ZlcnlDb21wbGV4QW5kTG9uZ05hbWUvT3BlblNwZWMtVUkvcmVsZWFzZXMvZG93bmxvYWQvb3BlbnNwZWMtdWktdnNjb2RlQDAuMTE1LjAvb3BlbnNwZWMtdWktdnNjb2RlLTAuMTE1LjAudnNpeCIsInNoYTI1NiI6IjA1MGI4OWRlMGJiNTBiY2RmNzc4MzZmOTdlYjM5YzRmODA3M2FiYTc1NDljNjYxZTZiZjEzOGE1ZDIzMzUzZWMiLCJxdWFsaXR5Ijp7ImlkIjoxOTExOSwiaGVhZF9zaGEiOiI0MWI4ZmE5NzQwYjk4YjJmZjMyOTEzZTZmN2NlZjYwMDdmZTZmMDc2IiwiZXZlbnQiOiJwdXNoIiwiY29uY2x1c2lvbiI6InN1Y2Nlc3MiLCJ3b3JrZmxvdyI6InF1YWxpdHkueW1sIn19",
+        "signature": "0WvEW4vzbTP8fHVSReoDauArJwJZ07V6VbC4dwKGf+SFiRNCkp74yKkBYmZjwEn9xpKtwrg6VphS7+il65ISAw=="
+      },
+      "released_at": "2026-12-29T07:36:21Z",
+      "size_bytes": 10220696
+    },
     {
       "channel": "npm",
       "version": "0.36.0",
