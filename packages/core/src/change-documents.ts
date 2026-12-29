@@ -21,20 +21,30 @@ export async function changeDocuments(root: string, change: string) {
     return readFile(file, "utf8");
   }
   async function deltas() {
-    const folder = path.join(directory, "specs");
-    const entries = await readdir(folder, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") throw error;
-      return [];
-    });
-    if (entries.length > 100) throw new Error("Too many entries");
     const specs: { capability: string; text: string }[] = [];
-    for (const entry of entries) {
-      if (entry.isFile()) continue;
-      if (!entry.isDirectory() || !/^[a-z0-9][a-z0-9-]*$/u.test(entry.name)) throw new Error("Invalid capability");
-      const text = await read(`specs/${entry.name}/spec.md`);
-      if (text === undefined) throw new Error("Missing delta");
-      specs.push({ capability: entry.name, text });
+    let remainingEntries = 100;
+    async function visit(capability: string): Promise<void> {
+      const folder = path.join(directory, "specs", capability);
+      const info = await lstat(folder).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT" || capability) throw error;
+        return undefined;
+      });
+      if (!info) return;
+      if (!info.isDirectory()) throw new Error("Unsafe delta directory");
+      const entries = await readdir(folder, { withFileTypes: true });
+      remainingEntries -= entries.length;
+      if (remainingEntries < 0) throw new Error("Too many entries");
+      for (const entry of entries) {
+        if (entry.isDirectory() && /^[a-z0-9][a-z0-9-]*$/u.test(entry.name)) {
+          await visit(capability ? `${capability}/${entry.name}` : entry.name);
+        } else if (entry.isFile() && entry.name === "spec.md" && capability) {
+          const text = await read(`specs/${capability}/spec.md`);
+          if (text === undefined) throw new Error("Missing delta");
+          specs.push({ capability, text });
+        } else if (!entry.isFile()) throw new Error("Invalid capability");
+      }
     }
+    await visit("");
     return specs;
   }
   return { read, deltas };

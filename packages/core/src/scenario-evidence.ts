@@ -61,7 +61,7 @@ export async function readScenarioEvidence(git: SimpleGit, head: string, change:
     const tracked = (await git.raw(["ls-tree", "-r", "--name-only", "-z", head, "--", prefix])).split("\0");
     const specs = tracked.flatMap((file) => {
       const capability = file.startsWith(prefix)
-        ? /^specs\/([a-z0-9][a-z0-9-]*)\/spec\.md$/u.exec(file.slice(prefix.length))?.[1]
+        ? /^specs\/([a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*)\/spec\.md$/u.exec(file.slice(prefix.length))?.[1]
         : undefined;
       return capability === undefined ? [] : [{ file, capability }];
     });

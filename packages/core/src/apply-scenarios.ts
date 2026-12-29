@@ -56,7 +56,7 @@ export function summarizeApplyScenarios(scenarios: ReviewScenario[], mapping: st
   return { message, applyScenarios: tasks.join("\n") };
 }
 
-export async function applyScenarioReport(root: string, change: string) {
+export async function applyScenarioReport(root: string, change: string): Promise<{ message: string; applyScenarios?: string } | undefined> {
   try {
     const documents = await changeDocuments(root, change);
     const deltas = await documents.deltas();

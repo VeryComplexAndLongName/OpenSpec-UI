@@ -41,6 +41,10 @@ describe("Apply scenario evidence", () => {
       expect((await applyScenarioReport(root, "demo"))?.message).toContain("1 with all linked tests passing");
       await writeFile(path.join(root, "edited.ts"), "changed");
       expect((await applyScenarioReport(root, "demo"))?.message).toContain("1 historical");
+      const area = path.join(change, "specs/web/dashboard");
+      await mkdir(area, { recursive: true });
+      await writeFile(path.join(area, "spec.md"), "## MODIFIED Requirements\n### Requirement: View\n#### Scenario: Dashboard\n");
+      expect((await applyScenarioReport(root, "demo"))?.applyScenarios).toContain("web/dashboard / View / Dashboard");
       await writeFile(path.join(change, "scenario-tests.json"), "invalid");
       expect((await applyScenarioReport(root, "demo"))?.message).toContain("unavailable");
     } finally {
