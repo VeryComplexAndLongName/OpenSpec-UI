@@ -339,6 +339,22 @@ Why: The fictional pull request includes a scenario with missing evidence.
 
 What to do: Read the sample review and choose its matching testcase.
 
+### OSW-CHG-042
+
+> error: Cannot prepare the brief. Check the proposal and planning files, including the 1 MiB size limit.
+
+Why: A required file was missing, unreadable, outside the change or too large.
+
+What to do: Check the change directory and try again.
+
+### OSW-CHG-043
+
+> error: Cannot read this comparison. Use the local diff or a full commit ID with a single parent.
+
+Why: The revision or the Git comparison was unavailable or ambiguous.
+
+What to do: Check the working directory and revision, then retry.
+
 ## RUN: runs, chains, stages, checkpoints, limits
 
 ### OSW-RUN-001

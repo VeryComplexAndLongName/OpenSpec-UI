@@ -10,7 +10,7 @@ const declaration = z.strictObject({ paths: z.array(z.string().min(1).max(500).r
   return parts.every((part) => part !== "" && part !== "." && part !== "..");
 })).max(256).refine((paths) => new Set(paths).size === paths.length) });
 
-function parseScope(current: string): string[] | undefined {
+export function parseScope(current: string): string[] | undefined {
   if (Buffer.byteLength(current, "utf8") > MAX_BYTES) return undefined;
   try {
     return declaration.parse(JSON.parse(current)).paths;
@@ -19,13 +19,17 @@ function parseScope(current: string): string[] | undefined {
   }
 }
 
+export function scopeMatches(allowed: string, file: string): boolean {
+  return allowed.endsWith("/") ? file.startsWith(allowed) : file === allowed;
+}
+
 function outsideScope(change: string, paths: readonly string[], changed: readonly string[]): string[] {
   const own = `openspec/changes/${change}/`;
   return [...new Set(changed)].filter((file) => !file.startsWith(own)
-    && !paths.some((allowed) => allowed.endsWith("/") ? file.startsWith(allowed) : file === allowed));
+    && !paths.some((allowed) => scopeMatches(allowed, file)));
 }
 
-function literal(value: string): string {
+export function scopeLiteral(value: string): string {
   const safe = value.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ");
   const fence = "`".repeat(Math.max(0, ...(safe.match(/`+/gu) ?? []).map((one) => one.length)) + 1);
   return `${fence} ${safe} ${fence}`;
@@ -43,7 +47,7 @@ export function scopeSummary(change: string, current: string | undefined, previo
   if (changed === undefined) return [...lines, "- The committed comparison is unavailable. Outside-scope paths could not be determined."];
   const outside = outsideScope(change, paths, changed);
   lines.push(`- Outside declared scope: ${outside.length} path${outside.length === 1 ? "" : "s"} in this comparison (both sides of renames are considered).`);
-  lines.push(...outside.slice(0, 30).map((file) => `  - ${literal(file)}`));
+  lines.push(...outside.slice(0, 30).map((file) => `  - ${scopeLiteral(file)}`));
   if (outside.length > 30) lines.push(`  - ${outside.length - 30} more outside paths.`);
   return lines;
 }

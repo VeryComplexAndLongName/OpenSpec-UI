@@ -1,5 +1,27 @@
 # Review files outside a change's declared scope
 
+## Share a planning brief
+
+From an active change's actions choose **Show Change Brief**. In standalone
+choose **Save Change Brief**. In VS Code select a file in the save dialog.
+Open the HTML file offline to review the proposal, design, delta specs and
+unanswered operator questions. It is a snapshot of the working copy. Review
+the content for confidential details before sharing it. Export again after edits.
+
+## Check manual edits
+
+Choose **Find Spec Drift**. Leave the revision blank for staged and unstaged
+tracked edits against HEAD, or enter a full commit ID to compare it with its
+single parent. The report uses the selected revision's declared scopes and
+delta headings. For local edits it also reads the selected change's working files.
+
+If a previous change declared `src/auth/` and modified the Session expires
+requirement, an edit to `src/auth/session.ts` points back to that requirement.
+Read the indicated line and check the intended behavior. The first changed
+line is shown per file, with the old line for a deletion. A matching directory
+is a review clue. The report skips untracked files and binary data, and it
+cannot identify requirements that lack a matching declaration.
+
 Commit `change-scope.json` beside the proposal before implementation:
 
 ```json

@@ -55,6 +55,10 @@ async function readIfThere(file: string): Promise<string | undefined> {
  * is not there holds none. */
 export async function readQuestions(changeDir: string): Promise<OperatorQuestion[]> {
   const text = await readIfThere(path.join(changeDir, DECISIONS_FILE));
+  return parseQuestions(text);
+}
+
+export function parseQuestions(text: string | undefined): OperatorQuestion[] {
   if (text === undefined) return [];
   const questions: OperatorQuestion[] = [];
   let current: OperatorQuestion | undefined;

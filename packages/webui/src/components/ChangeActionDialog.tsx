@@ -39,7 +39,7 @@ export interface ChangeActionTarget {
 export type PerformChangeAction = (target: ChangeActionTarget, input?: ChangeActionInput) => Promise<ChangeActionAnswer>;
 
 /** The actions that ask before anything is sent. */
-const ASKS_FOR_INPUT: ReadonlySet<ChangeActionId> = new Set(["sendMessage", "stopRun"]);
+const ASKS_FOR_INPUT: ReadonlySet<ChangeActionId> = new Set(["sendMessage", "stopRun", "findSpecDrift"]);
 
 type Step =
   | { kind: "busy" }
@@ -74,7 +74,8 @@ export function ChangeActionDialog({ target, perform, harnessApi, onClose }: {
   useEffect(() => {
     setCopyStatus("");
     setChecksRequested(false);
-    if (!ASKS_FOR_INPUT.has(target.action) && target.action !== "configureChangeHarness") send();
+    if (ASKS_FOR_INPUT.has(target.action)) setStep({ kind: "asking" });
+    else if (target.action !== "configureChangeHarness") send();
     // Sent once, for the action the dialog was opened on.
   }, [target.action, target.changeName]);
 
@@ -90,7 +91,20 @@ export function ChangeActionDialog({ target, perform, harnessApi, onClose }: {
       ) : step.kind === "failed" ? (
         <p className="openspec-shell-note" role="alert" data-testid="change-action-failed">{step.message}</p>
       ) : step.kind === "asking" ? (
-        target.action === "sendMessage" ? <MessageForm onSend={(message) => send({ message })} /> : <StopForm onSend={(stop) => send({ stop })} />
+        target.action === "findSpecDrift" ? (
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const commit = String(new FormData(event.currentTarget).get("commit") ?? "").trim();
+            send(commit ? { driftCommit: commit } : {});
+          }}>
+            <label>Full commit ID (leave blank for local changes against HEAD)
+              <input name="commit" maxLength={64} pattern="[a-f0-9]{40}|[a-f0-9]{64}" />
+            </label>
+            <button type="submit">Find Spec Drift</button>
+          </form>
+        ) : target.action === "sendMessage" ? <MessageForm onSend={(message) => send({ message })} /> : <StopForm onSend={(stop) => send({ stop })} />
+      ) : step.answer.kind === "brief" ? (
+        <BriefDownload change={target.changeName} html={step.answer.html} />
       ) : step.answer.kind === "report" ? (
         <div className="openspec-md-preview" data-testid="change-action-report">{renderMarkdown(step.answer.markdown)}</div>
       ) : step.answer.kind === "pr-review" ? (
@@ -120,6 +134,19 @@ export function ChangeActionDialog({ target, perform, harnessApi, onClose }: {
 }
 
 const DISPOSITIONS: readonly ChangeDispositionState[] = ["active", "deferred", "cancelled"];
+
+function BriefDownload({ change, html }: { change: string; html: string }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [html]);
+  return <>
+    <p>Review the proposal, design, deltas and open questions for sensitive details before sharing.</p>
+    {url && <a href={url} download={`${change}-brief.html`}>Save Change Brief</a>}
+  </>;
+}
 
 function DispositionForm({ reading, onSave }: {
   reading: ChangeDisposition;

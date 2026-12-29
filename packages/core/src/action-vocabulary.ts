@@ -90,7 +90,7 @@ export const ACTION_NOUNS: readonly string[] = [
   // The web UI's controls (every-control-is-a-verb-and-a-noun).
   "Workbench", "Main", "Landed Changes", "Logs", "Path", "Done Tasks", "Example", "OpenSpec Locations",
   "Chain", "Agents", "Command", "Proposal", "Design", "Stage Agents", "Settings", "Templates", "Summary", "Configuration", "Processes",
-  "Full PR Diff", "Changes Since Last Review",
+  "Full PR Diff", "Changes Since Last Review", "Change Brief", "Spec Drift",
   "Issue", "Change From Issue", "PR Review Link", "Releases", "Release Summary",
 ];
 

@@ -40,6 +40,8 @@ import {
   listReleaseTags,
   readSpecArchivePreview,
   readSpecOverlapReport,
+  readChangeBrief,
+  readSpecDrift,
   readRequirementHistory,
   prReviewMarkdown,
   readEnvironmentReport,
@@ -3091,6 +3093,31 @@ export function registerCommands(context: vscode.ExtensionContext, deps: Command
       if (root === undefined) return;
       const body = await readSpecOverlapReport(workedIn(item, root).root, item.changeName);
       await openMarkdownDocument("specification overlaps", body);
+    }),
+    vscode.commands.registerCommand("openspec-ui.showChangeBrief", async (invokedItem?: ChangeTreeItem) => {
+      const item = resolveTreeItem(invokedItem, deps.changesView, isChangeTreeItem);
+      if (!item || item.archived) { warnNoTreeSelection("change"); return; }
+      const root = deps.getWorkspaceRoot();
+      if (root === undefined) return;
+      const html = await readChangeBrief(workedIn(item, root).root, item.changeName);
+      const target = await vscode.window.showSaveDialog({
+        filters: { "Web page": ["html"] },
+        defaultUri: vscode.Uri.joinPath(vscode.Uri.file(root), `${item.changeName}-brief.html`),
+      });
+      if (target) await vscode.workspace.fs.writeFile(target, Buffer.from(html, "utf8"));
+    }),
+    vscode.commands.registerCommand("openspec-ui.findSpecDrift", async (invokedItem?: ChangeTreeItem) => {
+      const item = resolveTreeItem(invokedItem, deps.changesView, isChangeTreeItem);
+      if (!item || item.archived) { warnNoTreeSelection("change"); return; }
+      const root = deps.getWorkspaceRoot();
+      if (root === undefined) return;
+      const revision = await vscode.window.showInputBox({
+        title: "Find Spec Drift",
+        prompt: "Enter a full commit ID or leave blank for local changes against HEAD.",
+      });
+      if (revision === undefined) return;
+      const body = await readSpecDrift(workedIn(item, root).root, item.changeName, revision.trim() || undefined);
+      await openMarkdownDocument("possible specification drift", body);
     }),
     vscode.commands.registerCommand("openspec-ui.showArchivePreview", async (invokedItem?: ChangeTreeItem) => {
       const item = resolveTreeItem(invokedItem, deps.changesView, isChangeTreeItem);

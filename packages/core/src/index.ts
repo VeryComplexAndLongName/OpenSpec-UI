@@ -39,6 +39,8 @@ export * from "./git.js";
 export * from "./gh-pr-gateway.js";
 export { prReviewMarkdown, readPrReview } from "./pr-review.js";
 export { readSpecArchivePreview, readSpecOverlapReport } from "./spec-archive-preview.js";
+export { readChangeBrief } from "./change-brief.js";
+export { readSpecDrift } from "./spec-drift.js";
 export type { PrReviewReport } from "./pr-review.js";
 export * from "./forge.js";
 export * from "./forge-remote.js";
