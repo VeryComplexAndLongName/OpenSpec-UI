@@ -36,6 +36,8 @@ import {
   readPrReview,
   readSpecArchivePreview,
   readSpecOverlapReport,
+  readChangeBrief,
+  readSpecDrift,
   readChangeGraph,
   readRepositoryAuditEntries,
   readTaskChecklist,
@@ -179,6 +181,10 @@ async function perform(request: ChangeActionRequest, at: ChangeActionRoot, seams
       return report(`Show Archive Preview ${name}`, await readSpecArchivePreview(at.root, name));
     case "showSpecOverlaps":
       return report(`Show Spec Overlaps ${name}`, await readSpecOverlapReport(at.root, name));
+    case "showChangeBrief":
+      return { kind: "brief", html: await readChangeBrief(at.root, name) };
+    case "findSpecDrift":
+      return report(`Find Spec Drift ${name}`, await readSpecDrift(at.root, name, request.input?.driftCommit));
     case "showTimeline": {
       const timeline = await getChangeTimeline(at.root, name, false);
       const day = (fact: { day: string | null }) => fact.day ?? "not known";

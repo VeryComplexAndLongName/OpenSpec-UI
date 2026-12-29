@@ -459,6 +459,8 @@ const GIVEN = [
   "OSW-CHG-039",
   "OSW-CHG-040",
   "OSW-CHG-041",
+  "OSW-CHG-042",
+  "OSW-CHG-043",
   "OSW-NET-109",
   "OSW-NET-110",
   "OSW-NET-111",

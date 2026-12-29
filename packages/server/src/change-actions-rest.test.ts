@@ -42,6 +42,16 @@ async function withServer(test: (post: (body: unknown) => Promise<Response>, wor
 }
 
 describe("a change's actions, for the standalone app's cards", () => {
+  it("returns an offline brief and rejects an invalid drift revision", async () => {
+    await withServer(async (post, cwd) => {
+      const request = { cwd, changeName: "demo" };
+      const response = await post({ ...request, action: "showChangeBrief" });
+      expect(await response.json()).toMatchObject({ kind: "brief", html: expect.stringContaining("# demo") });
+      const invalid = await post({ ...request, action: "findSpecDrift", input: { driftCommit: "--help" } });
+      expect(await invalid.json()).toMatchObject({ error: expect.stringContaining("Cannot read") });
+    });
+  });
+
   it("prepares CI repair through authenticated HTTP and retains exact forge diagnostics", async () => {
     await withServer(async (post, workspace) => {
       const exec = promisify(execFile);

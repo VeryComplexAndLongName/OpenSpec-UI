@@ -6,6 +6,18 @@ import { ChangeActionDialog, PrReviewExampleDialog, type PerformChangeAction } f
 // run by the server where the change is worked, said over the Pipeline.
 
 describe("ChangeActionDialog", () => {
+  it("asks for the comparison before requesting a spec drift report", async () => {
+    const perform = vi.fn<PerformChangeAction>().mockResolvedValue({ kind: "report", title: "Drift", markdown: "No matches" });
+    const target = { action: "findSpecDrift" as const, changeName: "demo" };
+    render(<ChangeActionDialog target={target} perform={perform} onClose={() => undefined} />);
+    expect(perform).not.toHaveBeenCalled();
+    const driftCommit = "a".repeat(40);
+    fireEvent.change(screen.getByLabelText(/Full commit ID/u), { target: { value: driftCommit } });
+    fireEvent.click(screen.getByRole("button", { name: "Find Spec Drift" }));
+    expect(await screen.findByText("No matches")).toBeVisible();
+    expect(perform).toHaveBeenCalledWith(target, { driftCommit });
+  });
+
   it("links a sample testcase and copies the exercise without calling a host API", async () => {
     const copy = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     try {

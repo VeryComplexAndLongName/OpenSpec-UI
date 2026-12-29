@@ -25,6 +25,8 @@ export type ChangeActionId =
   | "showDiff"
   | "showPrReview"
   | "showSpecOverlaps"
+  | "showChangeBrief"
+  | "findSpecDrift"
   | "showArchivePreview"
   | "showTimeline"
   | "showAncestry"
@@ -81,6 +83,8 @@ export const CHANGE_ACTIONS: readonly ChangeAction[] = [
   action("showDiff", "Show Diff", "diff", false),
   action("showPrReview", "Show PR Review", "git-pull-request", false),
   action("showSpecOverlaps", "Show Spec Overlaps", "warning", false),
+  action("showChangeBrief", "Show Change Brief...", "file-code", false),
+  action("findSpecDrift", "Find Spec Drift...", "inspect", false),
   action("showArchivePreview", "Show Archive Preview", "diff-modified", false),
   action("showTimeline", "Show Timeline", "history", false),
   action("showAncestry", "Show Ancestry", "type-hierarchy-super", false),
@@ -186,6 +190,7 @@ export function changeActionStates(facts: ChangeActionFacts): ChangeActionState[
  * answers (a-change-is-acted-on-from-its-card): a report to read, what was
  * done, or the relations a person picks from. */
 export type ChangeActionAnswer =
+  | { kind: "brief"; html: string }
   | { kind: "report"; title: string; markdown: string }
   | { kind: "pr-review"; report: PrReviewReport }
   | { kind: "done"; message: string }
@@ -197,6 +202,7 @@ export const JUNIT_XML_MAX_BYTES = 128 * 1024;
 export interface JUnitImport { head: string; testedCommit: string; xml: string }
 
 export interface ChangeActionInput {
+  driftCommit?: string;
   prReview?: { refreshGitHubChecks?: true; sinceLastReview?: true; markReviewedCommit?: string; scenarioMapping?: ScenarioMappingRequest; junitImport?: JUnitImport; junitBaselineImport?: JUnitImport; junitMapping?: JUnitMappingRequest; ciJUnitImport?: CiJUnitRequest; reviewFinding?: ReviewFindingRequest; shareFindings?: ShareFindingsRequest; prepareCiRepairTask?: true };
   relation?: { key: string; id: string };
   disposition?: ChangeDispositionRequest;

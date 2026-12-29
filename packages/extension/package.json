@@ -469,6 +469,18 @@
         "category": "OpenSpec Workbench"
       },
       {
+        "command": "openspec-ui.showChangeBrief",
+        "title": "Show Change Brief...",
+        "icon": "$(file-code)",
+        "category": "OpenSpec Workbench"
+      },
+      {
+        "command": "openspec-ui.findSpecDrift",
+        "title": "Find Spec Drift...",
+        "icon": "$(inspect)",
+        "category": "OpenSpec Workbench"
+      },
+      {
         "command": "openspec-ui.showSpecOverlaps",
         "title": "Show Spec Overlaps",
         "icon": "$(warning)",

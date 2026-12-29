@@ -235,6 +235,18 @@ export const MESSAGES = {
     why: "The fictional pull request includes a scenario with missing evidence.",
     todo: "Read the sample review and choose its matching testcase.",
   },
+  "OSW-CHG-042": {
+    level: "error",
+    text: "Cannot prepare the brief. Check the proposal and planning files, including the 1 MiB size limit.",
+    why: "A required file was missing, unreadable, outside the change or too large.",
+    todo: "Check the change directory and try again.",
+  },
+  "OSW-CHG-043": {
+    level: "error",
+    text: "Cannot read this comparison. Use the local diff or a full commit ID with a single parent.",
+    why: "The revision or the Git comparison was unavailable or ambiguous.",
+    todo: "Check the working directory and revision, then retry.",
+  },
   "OSW-CHG-039": {
     level: "info",
     text: "Choose a source to inspect this requirement.",
