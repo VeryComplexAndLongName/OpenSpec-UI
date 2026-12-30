@@ -19,3 +19,7 @@ Use the shared checks label for standalone browser and VS Code extension jobs. K
 ## Changelog
 
 No public delivery changes. Only internal CI routing changes.
+
+## Verification
+
+The web UI transport and server scheduled-run contracts passed in the full quality run. See [the recorded checks](tasks.md#2-verify-the-live-queue). External editor downloads can still add time to a cold run.
