@@ -34,17 +34,28 @@ test('actual workflow includes every gate and refuses credentials or removed gat
   assert.throws(() => checkWorkflow(source.replace('openspec-ci', 'ubuntu-latest')));
   assert.throws(() => checkWorkflow(source.replace('name: Dependency audit', "name: Dependency audit\n    if: github.event_name == 'pull_request'")), /audit/u);
 });
-test('only the two pilot checks can move to the short runner', () => {
+test('only eligible jobs can use the short and shared checks runners', () => {
   const YAML = createRequire(import.meta.url)('yaml');
   const source = readFileSync('.gitea/workflows/quality.yml', 'utf8');
   for (const [id, incompatibleRunner] of [
     ['dependency-audit', 'openspec-ci'],
     ['changeset', 'openspec-ci'],
     ['quality', 'ci-short'],
+    ['quality', 'openspec-ci'],
+    ['dependency-review', 'openspec-ci'],
+    ['version-pr', 'openspec-checks'],
+    ['browser-e2e', 'openspec-checks'],
   ]) {
     const changed = YAML.parse(source);
     changed.jobs[id]['runs-on'] = incompatibleRunner;
     assert.throws(() => checkWorkflow(YAML.stringify(changed)), new RegExp(`Internal quality job ${id} must use`, 'u'));
+  }
+  const gate = YAML.parse(source);
+  gate.jobs['ci-ready']['runs-on'] = 'openspec-checks';
+  assert.throws(() => checkWorkflow(YAML.stringify(gate)), /Aggregate gate/u);
+  for (const name of ['release', 'version', 'dependencies']) {
+    const workflow = YAML.parse(readFileSync(`.gitea/workflows/${name}.yml`, 'utf8'));
+    for (const job of Object.values(workflow.jobs)) assert.equal(job['runs-on'], 'openspec-ci');
   }
 });
 test('all upstream OpenSpec consumers use the workflow version pin', () => {
@@ -67,6 +78,8 @@ test('all upstream OpenSpec consumers use the workflow version pin', () => {
 test('runner refuses privileged execution, Docker socket mounts and unbounded jobs', () => {
   const source = readFileSync('.gitea/runner/config.yaml', 'utf8');
   checkRunner(source);
+  assert.throws(() => checkRunner(source.replace('openspec-checks:', 'other:')), /Both Workbench labels/u);
+  assert.throws(() => checkRunner(source.replace('openspec-checks:docker://', 'openspec-checks:docker://other/')), /Both Workbench labels/u);
   for (const changed of [source.replace('privileged: false', 'privileged: true'),
     source.replace("docker_host: '-'", "docker_host: ''"),
     source.replace('valid_volumes: []', "valid_volumes: ['**']"),

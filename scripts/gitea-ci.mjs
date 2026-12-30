@@ -21,12 +21,19 @@ export function checkWorkflow(source) {
   const jobs = workflow.jobs ?? {};
   const required = ['quality', 'dependency-audit', 'dependency-review', 'changeset',
     'openspec-validate', 'extension-integration', 'browser-e2e', 'version-pr'];
+  const runners = {
+    'dependency-audit': 'ci-short',
+    changeset: 'ci-short',
+    quality: 'openspec-checks',
+    'dependency-review': 'openspec-checks',
+  };
   for (const id of required) {
-    const runner = id === 'dependency-audit' || id === 'changeset' ? 'ci-short' : 'openspec-ci';
+    const runner = runners[id] ?? 'openspec-ci';
     if (!jobs[id]) throw new Error(`Missing internal quality job ${id}`);
     if (jobs[id]['runs-on'] !== runner) throw new Error(`Internal quality job ${id} must use ${runner}`);
     if (!jobs['ci-ready']?.needs?.includes(id)) throw new Error(`Aggregate gate omits ${id}`);
   }
+  if (jobs['ci-ready']['runs-on'] !== 'openspec-ci') throw new Error('Aggregate gate must use openspec-ci');
   if (jobs['dependency-audit'].if) throw new Error('Independent audit must also run on main');
   if (/secrets\./u.test(source)) throw new Error('Quality may not receive production secrets');
   if (workflow.env?.NODE_VERSION !== '24.21.0' || workflow.env?.NPM_VERSION !== '10.9.0') {
@@ -36,6 +43,11 @@ export function checkWorkflow(source) {
 
 export function checkRunner(source) {
   const config = createRequire(import.meta.url)('yaml').parse(source);
+  const labels = config.runner?.labels ?? [];
+  const dedicated = labels.find((label) => label.startsWith('openspec-ci:docker://'));
+  if (!dedicated || !labels.includes(dedicated.replace('openspec-ci:', 'openspec-checks:'))) {
+    throw new Error('Both Workbench labels must use the same runner image');
+  }
   if (config.runner?.capacity !== 1 || config.runner?.insecure !== false
       || config.container?.privileged !== false || config.container?.docker_host !== '-'
       || !Array.isArray(config.container?.valid_volumes) || config.container.valid_volumes.length
