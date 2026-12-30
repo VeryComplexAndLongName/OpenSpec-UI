@@ -169,7 +169,7 @@ jobs:
     name: Extension integration and package
     needs: quality
     if: github.head_ref != 'changeset-release/main'
-    runs-on: openspec-ci
+    runs-on: openspec-checks
     steps:
       - uses: https://github.com/actions/checkout@v4
         with:
@@ -257,7 +257,7 @@ jobs:
     name: Standalone browser and accessibility
     needs: quality
     if: github.head_ref != 'changeset-release/main'
-    runs-on: openspec-ci
+    runs-on: openspec-checks
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host --cpus=2 --memory=4g --memory-swap=4g

@@ -43,13 +43,19 @@ Docker host. These repositories accept trusted internal authors; public
 untrusted contributions require an isolated ephemeral VM. Gitea repository
 secrets are not GitHub environment approvals and must not be described as such.
 
-The build and dependency review use `openspec-checks`. Advertise it on
+The build, dependency review, browser and extension jobs use `openspec-checks`. Advertise it on
 `openspec-ci` and the repository-scoped `dev-ci-openspec` with the same
 pinned image. Keep the dedicated `openspec-ci` label off Dev. Before
 switching the workflow, verify the live labels in Gitea and wait for any
 running jobs to finish before restarting a runner. The runner mounts its
 tool cache at `/opt/hostedtoolcache` automatically. A second explicit bind
 there prevents job containers from starting.
+
+Preload `mcr.microsoft.com/playwright:v1.65.1-noble` in each runner's Docker
+engine, including the dedicated rootless engine on Dev. Verify the image
+before enabling the label. Chromium runs as `pwuser` with 4 GiB. VS Code
+uses Xvfb with 5 GiB and requires access to the official editor metadata
+and byte ranges on a cache miss. Both jobs use two CPUs and disable swap.
 
 Both authoritative main branches refuse direct/force pushes and require their
 Gitea aggregate PR check. Product checks retain typecheck/lint/unit/build,
