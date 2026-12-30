@@ -26,12 +26,21 @@ export function checkWorkflow(source) {
     changeset: 'ci-short',
     quality: 'openspec-checks',
     'dependency-review': 'openspec-checks',
+    'extension-integration': 'openspec-checks',
+    'browser-e2e': 'openspec-checks',
   };
   for (const id of required) {
     const runner = runners[id] ?? 'openspec-ci';
     if (!jobs[id]) throw new Error(`Missing internal quality job ${id}`);
     if (jobs[id]['runs-on'] !== runner) throw new Error(`Internal quality job ${id} must use ${runner}`);
     if (!jobs['ci-ready']?.needs?.includes(id)) throw new Error(`Aggregate gate omits ${id}`);
+  }
+  for (const [id, memory] of [['browser-e2e', '4g'], ['extension-integration', '5g']]) {
+    const { image, options } = jobs[id].container ?? {};
+    if (image !== 'mcr.microsoft.com/playwright:v1.65.1-noble'
+        || options !== `--ipc=host --cpus=2 --memory=${memory} --memory-swap=${memory}`) {
+      throw new Error(`Internal quality job ${id} requires the provisioned Playwright image and resource limits`);
+    }
   }
   if (jobs['ci-ready']['runs-on'] !== 'openspec-ci') throw new Error('Aggregate gate must use openspec-ci');
   if (jobs['dependency-audit'].if) throw new Error('Independent audit must also run on main');

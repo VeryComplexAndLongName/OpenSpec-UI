@@ -44,7 +44,8 @@ test('only eligible jobs can use the short and shared checks runners', () => {
     ['quality', 'openspec-ci'],
     ['dependency-review', 'openspec-ci'],
     ['version-pr', 'openspec-checks'],
-    ['browser-e2e', 'openspec-checks'],
+    ['browser-e2e', 'openspec-ci'],
+    ['extension-integration', 'openspec-ci'],
   ]) {
     const changed = YAML.parse(source);
     changed.jobs[id]['runs-on'] = incompatibleRunner;
@@ -56,6 +57,19 @@ test('only eligible jobs can use the short and shared checks runners', () => {
   for (const name of ['release', 'version', 'dependencies']) {
     const workflow = YAML.parse(readFileSync(`.gitea/workflows/${name}.yml`, 'utf8'));
     for (const job of Object.values(workflow.jobs)) assert.equal(job['runs-on'], 'openspec-ci');
+  }
+});
+test('shared browser and extension jobs require the provisioned image and bounded resources', () => {
+  const YAML = createRequire(import.meta.url)('yaml');
+  const source = readFileSync('.gitea/workflows/quality.yml', 'utf8');
+  for (const id of ['browser-e2e', 'extension-integration']) {
+    const workflow = YAML.parse(source);
+    const container = workflow.jobs[id].container;
+    container.image = 'mcr.microsoft.com/playwright:latest';
+    assert.throws(() => checkWorkflow(YAML.stringify(workflow)), /provisioned Playwright/u);
+    container.image = 'mcr.microsoft.com/playwright:v1.65.1-noble';
+    container.options = '--ipc=host --cpus=2';
+    assert.throws(() => checkWorkflow(YAML.stringify(workflow)), /resource limits/u);
   }
 });
 test('all upstream OpenSpec consumers use the workflow version pin', () => {
