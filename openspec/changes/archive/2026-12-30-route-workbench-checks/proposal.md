@@ -19,3 +19,7 @@ Share a checks-only label between the two runners for the build and dependency r
 ## Changelog
 
 No public delivery changes. Only internal CI routing changes.
+
+## Verification
+
+The Workbench quality run passed the web UI transport and server scheduled-run contracts. See [the recorded checks](tasks.md#2-verify-the-live-queue). The first build on a cold Dev cache can still take longer than a local build.

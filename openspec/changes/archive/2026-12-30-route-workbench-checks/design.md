@@ -13,3 +13,5 @@ Gitea implementation, publication credentials, product interfaces and test cover
 ## Risks / Trade-offs
 
 An unadvertised label would leave jobs queued. Verify both registrations and inspect the actual PR assignment. Dev has a separate cache, so its first build may take longer.
+
+The [live verification](tasks.md#2-verify-the-live-queue) confirms the server scheduled-run and web UI transport contracts passed. The cold-cache cost remains. A duplicate tool-cache mount initially blocked container creation on Dev. Removing the explicit bind restored the automatic mount.
