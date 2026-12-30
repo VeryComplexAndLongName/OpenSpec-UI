@@ -43,6 +43,14 @@ Docker host. These repositories accept trusted internal authors; public
 untrusted contributions require an isolated ephemeral VM. Gitea repository
 secrets are not GitHub environment approvals and must not be described as such.
 
+The build and dependency review use `openspec-checks`. Advertise it on
+`openspec-ci` and the repository-scoped `dev-ci-openspec` with the same
+pinned image. Keep the dedicated `openspec-ci` label off Dev. Before
+switching the workflow, verify the live labels in Gitea and wait for any
+running jobs to finish before restarting a runner. The runner mounts its
+tool cache at `/opt/hostedtoolcache` automatically. A second explicit bind
+there prevents job containers from starting.
+
 Both authoritative main branches refuse direct/force pushes and require their
 Gitea aggregate PR check. Product checks retain typecheck/lint/unit/build,
 independent audit and changed-dependency review, OpenSpec validation, actual
