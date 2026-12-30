@@ -81,10 +81,10 @@ The Gitea Quality jobs that install the upstream OpenSpec CLI SHALL use one cent
 
 ### Requirement: Shared Workbench check capacity
 
-The build and dependency review SHALL use the shared `openspec-checks` label. The internal runner SHALL advertise it alongside `openspec-ci` with the same pinned image. Release and maintenance workflows SHALL retain their dedicated runner.
+The build, dependency review, standalone browser and extension integration jobs SHALL use the shared `openspec-checks` label. The internal runner SHALL advertise it alongside `openspec-ci` with the same pinned image. Both checks runners SHALL support the Playwright image required by the browser and extension jobs. Release and maintenance workflows SHALL retain their dedicated runner.
 
 #### Scenario: An eligible Workbench check enters the queue
 
-- **WHEN** the build or dependency review is scheduled
+- **WHEN** the build, dependency review, standalone browser or extension integration job is scheduled
 - **THEN** either registered checks runner can execute it under the existing job limits
 - **AND** release and maintenance jobs remain on their dedicated label
