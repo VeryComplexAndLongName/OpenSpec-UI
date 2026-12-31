@@ -13,3 +13,5 @@ The change leaves registry publication, permissions, signing, protected branches
 ## Risks / Trade-offs
 
 A delayed or duplicate notification can arrive after another push. The producer checks current main and its existing checkpoint before writing. Recovery may take up to an hour plus queue time.
+
+The [live verification](tasks.md#2-verify-the-live-queue) confirms both the server scheduled-run and web UI transport contracts passed. Queue delays and missed notifications remain possible.

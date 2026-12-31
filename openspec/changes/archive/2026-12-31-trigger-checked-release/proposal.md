@@ -19,3 +19,7 @@ Start release preparation after successful main push Quality. Keep an hourly rec
 ## Changelog
 
 No public delivery changes. Only the internal release trigger changes.
+
+## Verification
+
+The web UI transport and server scheduled-run contracts passed in the full quality run. See [the recorded checks](tasks.md#2-verify-the-live-queue). A missed event can still delay preparation until hourly recovery.
