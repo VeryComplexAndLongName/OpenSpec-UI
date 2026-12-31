@@ -86,8 +86,11 @@ assumption after the first real version PR created no required check run.
    job retains its VSIX. The Gitea-compatible artifact v4 action is pinned to
    commit `81f940d004763f986ba3582c007fd842dd5cb0d7`; v3 uploads are not exposed
    through the v4 REST artifact API.
-2. The scheduled release producer checks completed, successful main run metadata
-   and every required job. It never waits while holding the only runner slot.
+2. Successful push Quality on main starts release preparation. The hourly
+   schedule and manual dispatch recover missed notifications or failed attempts.
+   The serialized producer verifies the current main revision, successful run
+   metadata and every required job before writing. It returns if Quality is
+   still running or the current revision is already prepared.
 3. The scoped GitHub App mirrors main with a normal fast-forward push. The
    producer stages a signed approval before uploading exact CI bytes into Gitea
    and existing GitHub Releases. A conflicting tag or asset is an error.
