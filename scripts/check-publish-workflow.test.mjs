@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { parse, stringify } from 'yaml';
-import { checkPublishWorkflow, checkOtherWorkflows } from './check-publish-workflow.mjs';
+import { checkPublishWorkflow, checkOtherWorkflows, checkReleaseTrigger } from './check-publish-workflow.mjs';
 
 const GOOD = await readFile(new URL('../.circleci/config.yml', import.meta.url), 'utf8');
 test('publication-only CircleCI configuration passes', () => assert.deepEqual(checkPublishWorkflow(GOOD), []));
@@ -29,6 +29,25 @@ for (const [name, mutate] of [
   ['permanent credential', (w) => { w.jobs['npm-publication'].environment = { NPM_TOKEN: 'placeholder' }; }],
 ]) test(`refuses ${name}`, () => { const data = parse(GOOD); mutate(data); assert.ok(checkPublishWorkflow(stringify(data)).length); });
 
+test('checked preparation follows successful main Quality and retains hourly recovery', async () => {
+  const source = await readFile(new URL('../.gitea/workflows/release.yml', import.meta.url), 'utf8');
+  assert.deepEqual(checkReleaseTrigger(source), []);
+  for (const change of [
+    (w) => { w.on.schedule[0].cron = '*/15 * * * *'; },
+    (w) => { w.on.workflow_run.branches = ['main', 'feature']; },
+    (w) => { w.on.workflow_run.workflows = ['Other']; },
+    (w) => { w.on.workflow_run.types = ['requested']; },
+    (w) => { delete w.on.workflow_dispatch; },
+    (w) => { w.jobs.prepare.if = w.jobs.prepare.if.replace("== 'push'", "== 'pull_request'"); },
+    (w) => { w.jobs.prepare.if = w.jobs.prepare.if.replace("== 'success'", "== 'failure'"); },
+    (w) => { w.concurrency['cancel-in-progress'] = true; },
+  ]) {
+    const workflow = parse(source);
+    change(workflow);
+    assert.ok(checkReleaseTrigger(stringify(workflow)).length);
+  }
+});
+
 test('retired GitHub jobs and a second Gitea registry writer are refused', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'publication-policy-'));
   try {
@@ -40,7 +59,8 @@ test('retired GitHub jobs and a second Gitea registry writer are refused', async
     await writeFile(path.join(directory, '.github/workflows/publish.yml'), 'on: workflow_dispatch');
     await writeFile(path.join(directory, '.gitea/workflows/bypass.yml'), 'run: npm publish');
     assert.equal((await checkOtherWorkflows(directory)).length, 2);
-    await writeFile(path.join(directory, '.gitea/workflows/release.yml'), 'env:\n  GITHUB_APP_PRIVATE_KEY: fixture\n');
+    const release = await readFile(new URL('../.gitea/workflows/release.yml', import.meta.url), 'utf8');
+    await writeFile(path.join(directory, '.gitea/workflows/release.yml'), release + '\nenv:\n  GITHUB_APP_PRIVATE_KEY: fixture\n');
     assert.equal((await checkOtherWorkflows(directory)).length, 3);
   } finally { await rm(directory, { recursive: true }); }
 });

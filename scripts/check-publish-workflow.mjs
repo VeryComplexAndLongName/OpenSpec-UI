@@ -27,6 +27,26 @@ export function checkPublishWorkflow(source) {
   return problems;
 }
 
+export function checkReleaseTrigger(source) {
+  const workflow = parse(source);
+  const trigger = workflow.on;
+  const event = trigger?.workflow_run;
+  const problems = [];
+  if (Object.keys(trigger ?? {}).sort().join() !== 'schedule,workflow_dispatch,workflow_run'
+      || event?.workflows?.join() !== 'Quality' || event.types?.join() !== 'completed'
+      || event.branches?.join() !== 'main' || trigger.schedule?.length !== 1
+      || trigger.schedule[0].cron !== '0 * * * *') {
+    problems.push('Release preparation requires completed main Quality, hourly recovery and manual dispatch');
+  }
+  const guard = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || "
+    + "(github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))";
+  if (workflow.jobs?.prepare?.if !== guard) problems.push('Only successful push Quality may trigger preparation');
+  if (workflow.concurrency?.group !== 'checked-release-producer' || workflow.concurrency['cancel-in-progress'] !== false) {
+    problems.push('Serialize release preparation without interrupting an active producer');
+  }
+  return problems;
+}
+
 export async function checkOtherWorkflows(directory = root) {
   const problems = [];
   let legacy = [];
@@ -36,6 +56,7 @@ export async function checkOtherWorkflows(directory = root) {
   for (const file of await readdir(workflows)) {
     if (!/\.ya?ml$/u.test(file)) continue;
     const source = executable(await readFile(path.join(workflows, file), 'utf8'));
+    if (file === 'release.yml') problems.push(...checkReleaseTrigger(source));
     if (/VSCE_PAT|NPM_TOKEN|NODE_AUTH_TOKEN|npm publish|vsce publish|changeset publish/u.test(source)) problems.push(`${file}: Gitea prepares artifacts, never registry writes`);
     if (file !== 'release.yml' && /MIRROR_APP_PRIVATE_KEY|RELEASE_SIGNING_PRIVATE_KEY/u.test(source)) problems.push(`${file}: production producer keys belong only to checked release preparation`);
     if (!['version.yml', 'dependencies.yml'].includes(file) && /MAINTENANCE_TOKEN/u.test(source)) problems.push(`${file}: maintenance credentials belong only to reviewed proposal jobs`);

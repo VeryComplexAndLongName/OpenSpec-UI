@@ -1,7 +1,11 @@
 name: Prepare checked releases and mirror
 on:
+  workflow_run:
+    workflows: [Quality]
+    types: [completed]
+    branches: [main]
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '0 * * * *'
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -11,7 +15,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
     runs-on: openspec-ci
     steps:
       - uses: https://github.com/actions/checkout@v4
