@@ -128,7 +128,7 @@ jobs:
     name: OpenSpec change validation (merge gate)
     needs: quality
     if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
-    runs-on: openspec-ci
+    runs-on: openspec-checks
     container:
       image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
       options: --cpus=1 --memory=3g --memory-swap=3g
@@ -356,7 +356,7 @@ jobs:
       - dependency-review
       - changeset
     if: ${{ always() }}
-    runs-on: openspec-ci
+    runs-on: openspec-checks
     container:
       image: docker.gitea.com/runner-images@sha256:b96ba465021b1a4c6a1c9e79220c2b9bfad0f29b09dbb528bbfb35411443a3a4
       options: --cpus=1 --memory=1g --memory-swap=1g

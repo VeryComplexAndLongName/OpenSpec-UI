@@ -46,14 +46,21 @@ test('only eligible jobs can use the short and shared checks runners', () => {
     ['version-pr', 'openspec-checks'],
     ['browser-e2e', 'openspec-ci'],
     ['extension-integration', 'openspec-ci'],
+    ['openspec-validate', 'openspec-ci'],
+    ['ci-ready', 'openspec-ci'],
   ]) {
     const changed = YAML.parse(source);
     changed.jobs[id]['runs-on'] = incompatibleRunner;
     assert.throws(() => checkWorkflow(YAML.stringify(changed)), new RegExp(`Internal quality job ${id} must use`, 'u'));
   }
   const gate = YAML.parse(source);
-  gate.jobs['ci-ready']['runs-on'] = 'openspec-checks';
-  assert.throws(() => checkWorkflow(YAML.stringify(gate)), /Aggregate gate/u);
+  gate.jobs['ci-ready'].if = 'success()';
+  assert.throws(() => checkWorkflow(YAML.stringify(gate)), /Aggregate gate must always run/u);
+  for (const id of ['openspec-validate', 'ci-ready']) {
+    const changed = YAML.parse(source);
+    changed.jobs[id].container.options = '--cpus=1';
+    assert.throws(() => checkWorkflow(YAML.stringify(changed)), /resource limits/u);
+  }
   for (const name of ['release', 'version', 'dependencies']) {
     const workflow = YAML.parse(readFileSync(`.gitea/workflows/${name}.yml`, 'utf8'));
     for (const job of Object.values(workflow.jobs)) assert.equal(job['runs-on'], 'openspec-ci');
