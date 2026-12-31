@@ -7,3 +7,8 @@
 - [x] 1.5 Record the affected deliveries in `.changeset/steady-websocket-frames.md` and verify the notes with `node scripts/check-changesets.mjs` and the manifest parser.
 
 The required PR gate runs full verification. Record the real assignments and results before archiving.
+
+## 2. Verify the live queue
+
+- [x] 2.1 Verify the OpenSpec validation and quality gate assignments. In [Gitea Quality](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19639), dev-ci-openspec fetched the PR base and passed OpenSpec validation in 69 seconds. It ran the aggregate gate in 17 seconds after the last prerequisite passed. The production audit reported zero vulnerabilities after the ws update.
+- [x] 2.2 Verify the aggregate gate and the full CI results. The web UI transport contract passed eight tests and the server scheduled-run contract passed four. The local policy checker, nine focused tests and strict change validation passed.
