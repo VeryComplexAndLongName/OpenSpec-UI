@@ -19,3 +19,5 @@ The timer still creates a short check. A missed notification may wait two hours 
 ## Migration Plan
 
 Merge the checked workflow. Revert the workflow and policy together to restore hourly recovery.
+
+The [live verification](tasks.md#2-verify-the-live-queue) confirms both the server scheduled-run and web UI transport contracts passed. Missing history can still require manual recovery.

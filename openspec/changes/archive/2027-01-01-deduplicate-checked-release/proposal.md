@@ -24,3 +24,7 @@ Scheduled runs use read-only history before allocating the producer. Failed atte
 ## Changelog
 
 No public delivery changes. Only internal release scheduling changes.
+
+## Verification
+
+The [recorded checks](tasks.md#2-verify-the-live-queue) include the passing server scheduled-run and web UI transport contracts. Failed producer attempts still require a manual retry.
