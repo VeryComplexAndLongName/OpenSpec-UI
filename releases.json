@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T05:40:22.188Z",
+  "generated_at": "2027-01-01T06:25:49.014Z",
   "repository": "VeryComplexAndLongName/OpenSpec-UI",
-  "commit": "f35f37531c0a9ec83de6884a30179b7206032b6c",
+  "commit": "83b8b3a41e3451ad79a170ebcd262927346126ae",
   "products": [
     {
       "id": "vscode-extension",
