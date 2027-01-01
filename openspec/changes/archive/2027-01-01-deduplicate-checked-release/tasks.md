@@ -7,6 +7,7 @@
 
 - [x] 1.5 Verify the runner policy in `scripts/gitea-ci.test.mjs` with `node --test scripts/gitea-ci.test.mjs`. All nine tests passed. Only the read-only reconciliation job uses `ci-short` within the release workflow.
 
-## Post-merge verification
+## 2. Verify the live queue
 
-The full PR gate runs in CI. Before archiving, record the PR and main Quality results, the event-driven producer and the first scheduled check for the same commit in `.gitea/workflows/release.yml`. Confirm that the timer skipped preparation and retained the two-hour interval.
+- [x] 2.1 Verify the [PR gate](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19789), [main Quality](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19795) and [event-driven producer](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19800) for `.gitea/workflows/release.yml`. The full gates passed and the producer completed successfully for the checked commit.
+- [x] 2.2 Verify the [scheduled check](http://hppiigit:3000/root/OpenSpec-Workbench/actions/runs/19802) in Gitea for `.gitea/workflows/release.yml`. Gitea ran the read-only history check at 06:00 UTC on the same revision. It returned prepare=false in 19 seconds and skipped the producer. The next check was scheduled for 08:00 UTC. The server scheduled-run contract passed four tests and the web UI transport contract passed eight.
