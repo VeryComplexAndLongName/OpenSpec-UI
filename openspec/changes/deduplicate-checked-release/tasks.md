@@ -7,7 +7,6 @@
 
 - [x] 1.5 Verify the runner policy in `scripts/gitea-ci.test.mjs` with `node --test scripts/gitea-ci.test.mjs`. All nine tests passed. Only the read-only reconciliation job uses `ci-short` within the release workflow.
 
-## 2. Verify the live queue
+## Post-merge verification
 
-- [ ] 2.1 Verify the PR gate, main Quality and the event-driven producer for `.gitea/workflows/release.yml`.
-- [ ] 2.2 Verify the two-hour schedule and skipped duplicate in Gitea for `.gitea/workflows/release.yml` before archiving.
+The full PR gate runs in CI. Before archiving, record the PR and main Quality results, the event-driven producer and the first scheduled check for the same commit in `.gitea/workflows/release.yml`. Confirm that the timer skipped preparation and retained the two-hour interval.
