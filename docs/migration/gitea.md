@@ -55,7 +55,8 @@ there prevents job containers from starting.
 OpenSpec validation fetches the PR base and uses one CPU and 3 GiB. The
 final gate uses one CPU and 1 GiB and runs even when a prerequisite fails.
 Both use the build image and disable swap. Version PR packaging, release
-and maintenance jobs use the dedicated label.
+preparation and maintenance jobs use the dedicated label. Only the read-only
+release history check uses `ci-short`.
 
 Preload `mcr.microsoft.com/playwright:v1.65.1-noble` in each runner's Docker
 engine, including the dedicated rootless engine on Dev. Verify the image
