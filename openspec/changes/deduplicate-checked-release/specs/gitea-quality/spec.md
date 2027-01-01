@@ -2,7 +2,7 @@
 
 ### Requirement: Shared Workbench check capacity
 
-The build, dependency review, standalone browser, extension integration, OpenSpec validation and aggregate quality gate SHALL use the shared `openspec-checks` label. The internal runner SHALL advertise it alongside `openspec-ci` with the same pinned image. Both checks runners SHALL support the Playwright image required by the browser and extension jobs. Release preparation and maintenance jobs SHALL retain their dedicated runner. Only the read-only scheduled release history check SHALL use `ci-short`.
+Build, dependency review, browser, extension, OpenSpec validation and the quality gate SHALL use `openspec-checks`. The internal runner SHALL advertise it alongside `openspec-ci` with the same pinned image. Both checks runners SHALL support the Playwright image. Release preparation and maintenance SHALL use `openspec-ci`. The read-only release history check SHALL use `ci-short`.
 
 #### Scenario: An eligible Workbench check enters the queue
 
