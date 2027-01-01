@@ -1,7 +1,7 @@
 // Gitea prepares releases; Homepage alone decides registry eligibility.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { appendFile, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -190,9 +190,33 @@ async function publishManifest(documents, token, commit, directory) {
   } finally { execFileSync('git', ['worktree', 'remove', tree], { stdio: 'pipe' }); }
 }
 
+export async function scheduledPreparation(commit, runId, read = gitea) {
+  if (!/^[a-f0-9]{40}$/u.test(commit) || !/^[1-9]\d*$/u.test(runId)) throw new Error('Invalid scheduled run identity');
+  if ((await read('/branches/main')).commit.id !== commit) return false;
+  const { workflow_runs: runs } = await read(`/actions/runs?head_sha=${commit}&limit=50`);
+  if (!Array.isArray(runs) || runs.length === 0) throw new Error('Missing scheduled run history');
+  const matching = runs.filter((run) => run.head_sha === commit && run.head_branch === 'main');
+  if (!matching.some((run) => run.path === 'quality.yml@refs/heads/main' && run.event === 'push'
+      && run.status === 'completed' && run.conclusion === 'success')) return false;
+  for (const run of matching) {
+    if (run.path !== 'release.yml@refs/heads/main' || String(run.id) === runId) continue;
+    if (run.status !== 'completed') return false;
+    const { jobs } = await read(`/actions/runs/${run.id}/jobs`);
+    const producer = jobs.find((job) => job.name === 'prepare');
+    if (!producer) throw new Error('Missing release preparation history');
+    if (producer.conclusion !== 'skipped') return false;
+  }
+  if (runs.length >= 50) throw new Error('Incomplete scheduled run history');
+  return true;
+}
+
 export async function main() {
   if (process.env.GITEA_REF !== 'refs/heads/main' || process.env.GITEA_REPOSITORY !== INTERNAL) throw new Error('Release producer requires authoritative main');
   const current = (await gitea('/branches/main')).commit.id;
+  if (process.env.SCHEDULE_SHA && process.env.SCHEDULE_SHA !== current) {
+    console.log('Main advanced since reconciliation. Skipping scheduled preparation.');
+    return;
+  }
   const runs = (await gitea(`/actions/runs?event=push&head_sha=${current}&limit=50`)).workflow_runs;
   const run = runs.find((one) => one.head_sha === current && one.path === 'quality.yml@refs/heads/main' && one.event === 'push' && one.status === 'completed');
   if (!run) { console.log('Current main Quality has not completed; no mirror or release write.'); return; }
@@ -241,4 +265,10 @@ export async function main() {
   } finally { await rm(directory, { recursive: true }); }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === '--check-schedule') {
+    const prepare = await scheduledPreparation(process.env.SCHEDULE_SHA, process.env.SCHEDULE_RUN);
+    console.log(prepare ? 'Checked main has no release attempt.' : 'Skipping scheduled preparation for this revision.');
+    await appendFile(process.env.GITHUB_OUTPUT, `prepare=${prepare}\n`);
+  } else await main();
+}

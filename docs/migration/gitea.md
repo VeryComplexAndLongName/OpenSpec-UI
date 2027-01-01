@@ -86,8 +86,10 @@ assumption after the first real version PR created no required check run.
    job retains its VSIX. The Gitea-compatible artifact v4 action is pinned to
    commit `81f940d004763f986ba3582c007fd842dd5cb0d7`; v3 uploads are not exposed
    through the v4 REST artifact API.
-2. Successful push Quality on main starts release preparation. The hourly
-   schedule and manual dispatch recover missed notifications or failed attempts.
+2. Successful push Quality on main starts release preparation. Every two hours
+   at even UTC hours a read-only check on `ci-short` looks for missed notifications.
+   It skips `prepare` when the same commit already has a producer attempt, even
+   after a failure. Use manual dispatch on main to retry a failed attempt.
    The serialized producer verifies the current main revision, successful run
    metadata and every required job before writing. It returns if Quality is
    still running or the current revision is already prepared.

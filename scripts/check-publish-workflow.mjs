@@ -35,12 +35,25 @@ export function checkReleaseTrigger(source) {
   if (Object.keys(trigger ?? {}).sort().join() !== 'schedule,workflow_dispatch,workflow_run'
       || event?.workflows?.join() !== 'Quality' || event.types?.join() !== 'completed'
       || event.branches?.join() !== 'main' || trigger.schedule?.length !== 1
-      || trigger.schedule[0].cron !== '0 * * * *') {
-    problems.push('Release preparation requires completed main Quality, hourly recovery and manual dispatch');
+      || trigger.schedule[0].cron !== '0 */2 * * *') {
+    problems.push('Release preparation requires completed main Quality, two-hour recovery and manual dispatch');
   }
-  const guard = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || "
-    + "(github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))";
-  if (workflow.jobs?.prepare?.if !== guard) problems.push('Only successful push Quality may trigger preparation');
+  const { reconcile, prepare } = workflow.jobs ?? {};
+  const history = reconcile?.steps?.find((step) => step.id === 'history');
+  if (reconcile?.if !== "github.ref == 'refs/heads/main' && github.event_name == 'schedule'"
+      || reconcile['runs-on'] !== 'ci-short' || reconcile.permissions?.contents !== 'read'
+      || reconcile.permissions?.actions !== 'read' || reconcile.outputs?.prepare !== '${{ steps.history.outputs.prepare }}'
+      || history?.run !== 'timeout 90 node scripts/mirror-tested-release.mjs --check-schedule'
+      || history.env?.SCHEDULE_SHA !== '${{ github.sha }}' || history.env?.SCHEDULE_RUN !== '${{ github.run_id }}'
+      || /MIRROR_APP_PRIVATE_KEY|RELEASE_SIGNING_PRIVATE_KEY/u.test(JSON.stringify(reconcile))) {
+    problems.push('Scheduled reconciliation requires a read-only history check without producer secrets');
+  }
+  const guard = "always() && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || "
+    + "(github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') || "
+    + "(github.event_name == 'schedule' && needs.reconcile.result == 'success' && needs.reconcile.outputs.prepare == 'true'))";
+  if (prepare?.needs !== 'reconcile' || prepare.if !== guard || prepare['runs-on'] !== 'openspec-ci') {
+    problems.push('Only manual dispatch, successful push Quality or an eligible scheduled check may prepare releases');
+  }
   if (workflow.concurrency?.group !== 'checked-release-producer' || workflow.concurrency['cancel-in-progress'] !== false) {
     problems.push('Serialize release preparation without interrupting an active producer');
   }
