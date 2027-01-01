@@ -29,11 +29,17 @@ for (const [name, mutate] of [
   ['permanent credential', (w) => { w.jobs['npm-publication'].environment = { NPM_TOKEN: 'placeholder' }; }],
 ]) test(`refuses ${name}`, () => { const data = parse(GOOD); mutate(data); assert.ok(checkPublishWorkflow(stringify(data)).length); });
 
-test('checked preparation follows successful main Quality and retains hourly recovery', async () => {
+test('checked preparation follows successful main Quality and reconciles every two hours', async () => {
   const source = await readFile(new URL('../.gitea/workflows/release.yml', import.meta.url), 'utf8');
   assert.deepEqual(checkReleaseTrigger(source), []);
   for (const change of [
     (w) => { w.on.schedule[0].cron = '*/15 * * * *'; },
+    (w) => { w.on.schedule[0].cron = '0 * * * *'; },
+    (w) => { delete w.jobs.prepare.needs; },
+    (w) => { w.jobs.prepare.if = w.jobs.prepare.if.replace("needs.reconcile.outputs.prepare == 'true'", 'true'); },
+    (w) => { w.jobs.reconcile.permissions.contents = 'write'; },
+    (w) => { w.jobs.reconcile.steps.at(-1).run = 'node scripts/mirror-tested-release.mjs'; },
+    (w) => { w.jobs.reconcile.steps.at(-1).env.RELEASE_SIGNING_PRIVATE_KEY = 'fixture'; },
     (w) => { w.on.workflow_run.branches = ['main', 'feature']; },
     (w) => { w.on.workflow_run.workflows = ['Other']; },
     (w) => { w.on.workflow_run.types = ['requested']; },

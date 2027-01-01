@@ -1,9 +1,50 @@
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
 import test from 'node:test';
-import { assetIdentity, reconcileAsset, zipEntries, mergeManifests, tagAt, alreadyPrepared, mergeReleaseHistory } from './mirror-tested-release.mjs';
+import { assetIdentity, reconcileAsset, zipEntries, mergeManifests, tagAt, alreadyPrepared, mergeReleaseHistory, scheduledPreparation } from './mirror-tested-release.mjs';
 import { mirrorGit, bytes, githubToken, json } from './publication-transport.mjs';
 import { signReceipt, signRuntime, RUNTIME_FILES } from './publication-receipt.mjs';
+
+const commit = 'a'.repeat(40);
+const checked = { id: 1, head_sha: commit, head_branch: 'main', event: 'push', path: 'quality.yml@refs/heads/main',
+  status: 'completed', conclusion: 'success' };
+const release = { ...checked, id: 2, event: 'workflow_run', path: 'release.yml@refs/heads/main' };
+const timer = { ...release, id: 3, event: 'schedule', status: 'in_progress', conclusion: null };
+
+function history(runs, conclusion = 'success') {
+  return async (route) => {
+    if (route === '/branches/main') return { commit: { id: commit } };
+    if (route === `/actions/runs?head_sha=${commit}&limit=50`) return { workflow_runs: [timer, ...runs] };
+    assert.equal(route, '/actions/runs/2/jobs');
+    return { jobs: [{ name: 'prepare', conclusion }] };
+  };
+}
+
+test('only missed checks for the exact successful main push reach scheduled preparation', async () => {
+  const check = (runs, result) => scheduledPreparation(commit, '3', history(runs, result));
+  assert.equal(await check([checked]), true);
+  assert.equal(await check([checked, { ...release, head_sha: 'b'.repeat(40) }]), true);
+  assert.equal(await check([checked, release], 'skipped'), true);
+  assert.equal(await check([checked, { ...release, event: 'schedule' }], 'skipped'), true);
+  for (const change of [{ event: 'pull_request' }, { event: 'workflow_dispatch' }, { conclusion: 'failure' },
+    { status: 'in_progress' }, { head_branch: 'feature' }]) {
+    assert.equal(await check([{ ...checked, ...change }]), false);
+  }
+  for (const status of ['queued', 'waiting', 'in_progress']) {
+    assert.equal(await check([checked, { ...release, status }]), false);
+  }
+  for (const result of ['success', 'failure', 'cancelled']) {
+    assert.equal(await check([checked, release], result), false);
+  }
+  assert.equal(await check([checked, { ...release, event: 'schedule' }]), false);
+});
+
+test('scheduled preparation stops on a stale commit, incomplete history or API failure', async () => {
+  assert.equal(await scheduledPreparation('b'.repeat(40), '3', history([checked])), false);
+  await assert.rejects(scheduledPreparation(commit, '3', history(Array(49).fill(checked))), /Incomplete/);
+  await assert.rejects(scheduledPreparation(commit, '3', async () => { throw new Error('Unavailable'); }), /Unavailable/);
+  await assert.rejects(scheduledPreparation(commit, '', history([checked])), /identity/);
+});
 
 test('release identities fix package, stable version, source and public destination', () => {
   const item = assetIdentity('npm', '1.2.3', 'a'.repeat(40));

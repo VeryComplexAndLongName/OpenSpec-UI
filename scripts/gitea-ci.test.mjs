@@ -63,7 +63,10 @@ test('only eligible jobs can use the short and shared checks runners', () => {
   }
   for (const name of ['release', 'version', 'dependencies']) {
     const workflow = YAML.parse(readFileSync(`.gitea/workflows/${name}.yml`, 'utf8'));
-    for (const job of Object.values(workflow.jobs)) assert.equal(job['runs-on'], 'openspec-ci');
+    for (const [id, job] of Object.entries(workflow.jobs)) {
+      const runner = name === 'release' && id === 'reconcile' ? 'ci-short' : 'openspec-ci';
+      assert.equal(job['runs-on'], runner);
+    }
   }
 });
 test('shared browser and extension jobs require the provisioned image and bounded resources', () => {
